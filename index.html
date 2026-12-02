@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><?= title ?></title>
+<style>
+  :root {
+    --bg: #f4f5f8; --card: #fff; --text: #1b2230; --muted: #6a7282; --line: #e3e6ec;
+    --accent: #2563eb; --accent-soft: #e7eefe; --event: #7c3aed; --event-soft: #f1eafd;
+    --danger: #d92d20; --danger-soft: #fdecea; --ok: #12805c;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11141a; --card: #1b2029; --text: #e8ebf0; --muted: #98a1b0; --line: #2c333f;
+      --accent: #6c9cff; --accent-soft: #1f2d4d; --event: #a78bfa; --event-soft: #2a2140;
+      --danger: #ff6b5e; --danger-soft: #3a1f1d; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  body.modal-open { overflow: hidden; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 10px 110px; }
+
+  /* Hlavička */
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 2px 6px; }
+  .house { font-size: 13px; color: var(--muted); font-weight: 600; text-align: center; margin-bottom: 4px; }
+  /* [EN]   ‹ December 2026 ›   [Dnes] */
+  .nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; }
+  .side-btn {
+    border: 0; background: var(--card); box-shadow: var(--shadow); border-radius: 10px;
+    height: 38px; padding: 0 11px; font-size: 13px; font-weight: 700;
+  }
+  .lang {
+    justify-self: start; display: flex; gap: 2px; padding: 3px; height: 38px;
+    background: var(--card); box-shadow: var(--shadow); border-radius: 10px;
+  }
+  .lang button {
+    border: 0; background: transparent; border-radius: 7px; padding: 0 7px;
+    font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+  .lang button.on { background: var(--accent); color: #fff; }
+  #todayBtn { justify-self: end; }
+  .month { display: flex; align-items: center; }
+  .month h1 { margin: 0; font-size: clamp(16px, 5vw, 20px); min-width: 7.4em; text-align: center; white-space: nowrap; }
+  .arrow {
+    border: 0; background: transparent; width: 34px; height: 40px; border-radius: 10px;
+    font-size: 26px; line-height: 1; color: var(--accent);
+  }
+  .arrow:active, .side-btn:active { background: var(--accent-soft); }
+  /* Telefóny: bočné tlačidlá podľa obsahu, mesiac v strede medzi nimi */
+  @media (max-width: 400px) {
+    .nav { grid-template-columns: auto 1fr auto; }
+    .month { justify-self: center; }
+    .month h1 { min-width: 0; font-size: 17px; }
+    .arrow { width: 30px; }
+  }
+  /* Úzke telefóny (napr. iPhone SE 1. gen.) */
+  @media (max-width: 360px) {
+    .month h1 { font-size: 15px; }
+    .arrow { width: 28px; }
+    .side-btn { padding: 0 7px; font-size: 12px; }
+    .lang button { padding: 0 5px; font-size: 11px; }
+  }
+  .legend { font-size: 12px; color: var(--muted); text-align: center; margin: 6px 0 0; }
+  .legend .ev-mark { color: var(--event); }
+
+  /* Kalendár */
+  .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 8px; transition: opacity .15s; }
+  .grid.loading { opacity: .45; }
+  .dow { font-size: 11px; color: var(--muted); text-align: center; font-weight: 600; padding: 2px 0; }
+  .cell {
+    position: relative; display: flex; flex-direction: column; align-items: stretch; text-align: left;
+    min-height: 64px; padding: 3px 3px 4px; border: 2px solid transparent; border-radius: 9px;
+    background: var(--card); box-shadow: var(--shadow); overflow: hidden; min-width: 0;
+  }
+  .cell.out { opacity: .38; }
+  .cell.past .num { color: var(--muted); }
+  .cell.sel { border-color: var(--accent); }
+  .num { font-size: 13px; font-weight: 650; line-height: 20px; width: 22px; height: 20px; text-align: center; border-radius: 10px; }
+  .cell.today .num { background: var(--accent); color: #fff; }
+  .ev {
+    display: block; height: 5px; margin: 2px 0 0; border-radius: 3px; background: var(--event);
+    font-size: 0; overflow: hidden;
+  }
+  .names { display: none; }
+  .counts { margin-top: auto; font-size: 10.5px; line-height: 1.25; letter-spacing: -.2px; white-space: nowrap; }
+  .counts span { display: block; }
+
+  /* Zoznam dní */
+  .past-toggle {
+    display: block; width: 100%; margin-top: 14px; padding: 10px; border: 1px dashed var(--line);
+    background: transparent; border-radius: 12px; color: var(--muted); font-size: 13px;
+  }
+  .day {
+    background: var(--card); border-radius: 14px; box-shadow: var(--shadow);
+    margin-top: 12px; padding: 12px; scroll-margin-top: 120px; border: 2px solid transparent;
+  }
+  .day.sel { border-color: var(--accent); }
+  .day.past { opacity: .6; }
+  .day-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .day-t strong { font-size: 16px; }
+  .badge {
+    display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px;
+    background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; vertical-align: 2px;
+  }
+  .day-c { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .entry { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .day-h + .entry { border-top: 0; }
+  .entry.event {
+    background: var(--event-soft); border: 0; border-left: 4px solid var(--event);
+    border-radius: 10px; padding: 9px 10px; margin: 6px 0;
+  }
+  .entry.event + .entry:not(.event) { border-top: 0; }
+  .ico { font-size: 18px; width: 40px; text-align: center; flex-shrink: 0; }
+  .main { flex: 1; min-width: 0; }
+  .title { font-weight: 600; overflow-wrap: anywhere; }
+  .entry.event .title { color: var(--event); }
+  .sub { font-size: 12.5px; color: var(--muted); }
+  .mine {
+    display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 99px; font-size: 11px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600; vertical-align: 1px;
+  }
+  .acts { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+  .act {
+    border: 1px solid var(--line); background: transparent; border-radius: 8px;
+    padding: 4px 9px; font-size: 12.5px; color: var(--accent);
+  }
+  .act.danger { color: var(--danger); }
+  .add {
+    display: block; width: 100%; margin-top: 8px; padding: 9px; border: 1px dashed var(--line);
+    background: transparent; border-radius: 10px; color: var(--accent); font-weight: 600; font-size: 14px;
+  }
+  .empty { color: var(--muted); font-size: 14px; margin: 6px 0; }
+  .empty.block { text-align: center; margin: 24px 0; }
+
+  /* Plávajúce tlačidlo */
+  .fab {
+    position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 6;
+    border: 0; border-radius: 99px; padding: 15px 22px; background: var(--accent); color: #fff;
+    font-weight: 700; font-size: 16px; box-shadow: 0 6px 20px rgba(37,99,235,.35);
+  }
+
+  /* Modálne okná */
+  .overlay {
+    position: fixed; inset: 0; z-index: 10; background: rgba(10,14,22,.45);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .sheet {
+    width: 100%; max-width: 520px; max-height: 94vh; overflow-y: auto; background: var(--card);
+    border-radius: 18px 18px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  .sheet-h { display: flex; align-items: center; justify-content: space-between; }
+  .sheet-h h2 { margin: 0; font-size: 18px; }
+  .x { border: 0; background: transparent; font-size: 24px; width: 40px; height: 40px; color: var(--muted); }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 5px; font-weight: 600; }
+  input {
+    width: 100%; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg); color: var(--text); min-height: 46px; -webkit-appearance: none; appearance: none;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  input:disabled { opacity: .6; }
+  .seg { display: flex; gap: 6px; }
+  .seg button {
+    flex: 1; padding: 10px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+    font-size: 14px; min-height: 46px;
+  }
+  .seg button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .seg.kind button.on[data-v="EVENT"] { background: var(--event-soft); border-color: var(--event); color: var(--event); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row2 label { margin-top: 14px; }
+  .stepper { display: flex; gap: 8px; }
+  .stepper button { width: 52px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 22px; }
+  .stepper input { text-align: center; font-weight: 700; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+  .summary { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 14px; }
+  .summary.warn { background: var(--danger-soft); color: var(--danger); }
+  .error { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--danger-soft); color: var(--danger); font-size: 14px; }
+  .primary {
+    display: block; width: 100%; margin-top: 18px; padding: 14px; border: 0; border-radius: 12px;
+    background: var(--accent); color: #fff; font-size: 16px; font-weight: 700;
+  }
+  .primary.danger { background: var(--danger); }
+  .primary:disabled { opacity: .6; }
+  .privacy { font-size: 12px; color: var(--muted); margin: 12px 0 0; text-align: center; }
+  .cancel-what { margin: 10px 0 0; padding: 10px 12px; background: var(--bg); border-radius: 10px; font-weight: 600; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    z-index: 20; background: #1b2230; color: #fff; padding: 10px 16px; border-radius: 12px;
+    font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: 90vw; text-align: center;
+  }
+  .toast.err { background: var(--danger); }
+
+  /* Širšie obrazovky: mená priamo v kalendári */
+  @media (min-width: 760px) {
+    .wrap { padding: 0 20px 110px; }
+    .grid { gap: 5px; }
+    .cell { min-height: 108px; padding: 5px; }
+    .ev {
+      height: auto; font-size: 11.5px; color: #fff; padding: 1px 5px; border-radius: 4px;
+      white-space: nowrap; text-overflow: ellipsis;
+    }
+    .names { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.35; }
+    .names span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .counts { font-size: 11px; color: var(--muted); padding-top: 3px; }
+    .counts span { display: inline; margin-right: 6px; }
+    .overlay { align-items: center; }
+    .sheet { border-radius: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="house" id="houseName"></div>
+    <div class="nav">
+      <div class="lang" id="langSwitch">
+        <button type="button" data-lang="sk" aria-label="Slovensky">SK</button>
+        <button type="button" data-lang="en" aria-label="English">EN</button>
+      </div>
+      <div class="month">
+        <button type="button" class="arrow" id="prevBtn" data-i18n-aria="prevMonth">‹</button>
+        <h1 id="monthLabel"></h1>
+        <button type="button" class="arrow" id="nextBtn" data-i18n-aria="nextMonth">›</button>
+      </div>
+      <button type="button" class="side-btn" id="todayBtn" data-i18n="today"></button>
+    </div>
+    <p class="legend" id="legend"></p>
+  </header>
+
+  <div class="grid" id="grid"></div>
+  <div id="agenda"></div>
+</div>
+
+<button type="button" class="fab" id="fab" data-i18n="fab"></button>
+
+<!-- Formulár: nová rezervácia / úprava -->
+<div class="overlay" id="formOv" hidden>
+  <form class="sheet" id="form" novalidate autocomplete="on">
+    <div class="sheet-h"><h2 id="fTitle"></h2><button type="button" class="x" data-close data-i18n-aria="close">×</button></div>
+
+    <div id="fKindRow">
+      <label data-i18n="kindLabel"></label>
+      <div class="seg kind" id="fKind">
+        <button type="button" data-v="VISIT" data-i18n="kindVisit"></button>
+        <button type="button" data-v="EVENT" data-i18n="kindEvent"></button>
+      </div>
+    </div>
+
+    <div id="fVisitBox">
+      <label for="fName" data-i18n="nameLabel"></label>
+      <input id="fName" name="name" maxlength="40" data-i18n-ph="namePh" autocomplete="given-name">
+      <label data-i18n="typeLabel"></label>
+      <div class="seg" id="fType">
+        <button type="button" data-v="DAY" data-i18n="typeDay"></button>
+        <button type="button" data-v="NIGHT" data-i18n="typeNight"></button>
+        <button type="button" data-v="BOTH" data-i18n="typeBoth"></button>
+      </div>
+    </div>
+
+    <div id="fEventBox">
+      <label for="fEvName" data-i18n="evNameLabel"></label>
+      <input id="fEvName" maxlength="80" data-i18n-ph="evNamePh" autocomplete="off">
+      <label for="fContact" data-i18n="contactLabel"></label>
+      <input id="fContact" maxlength="40" data-i18n-ph="contactPh" autocomplete="name">
+    </div>
+
+    <div class="row2">
+      <div><label for="fFrom" id="lFrom"></label><input type="date" id="fFrom" required></div>
+      <div><label for="fTo" id="lTo"></label><input type="date" id="fTo" required></div>
+    </div>
+    <div class="hint" id="fFromNote" data-i18n="err.START_LOCKED" hidden></div>
+
+    <div id="fTimeBox">
+      <label for="fTime" data-i18n="timeLabel"></label>
+      <input id="fTime" maxlength="30" data-i18n-ph="timePh" autocomplete="off">
+    </div>
+
+    <div id="fPersonsBox">
+      <label for="fPersons" data-i18n="personsLabel"></label>
+      <div class="stepper">
+        <button type="button" id="pMinus" data-i18n-aria="less">−</button>
+        <input id="fPersons" type="number" inputmode="numeric" min="1" value="1">
+        <button type="button" id="pPlus" data-i18n-aria="more">+</button>
+      </div>
+    </div>
+
+    <div class="summary" id="fSummary"></div>
+
+    <label for="fPhone" data-i18n="phoneLabel"></label>
+    <input id="fPhone" type="tel" inputmode="tel" data-i18n-ph="phonePh" autocomplete="tel">
+    <div class="hint" id="fPhoneHint"></div>
+
+    <div class="error" id="fError" hidden></div>
+    <button type="submit" class="primary" id="fSubmit"></button>
+    <p class="privacy" id="fNote" data-i18n="formNote"></p>
+  </form>
+</div>
+
+<!-- Zrušenie -->
+<div class="overlay" id="cancelOv" hidden>
+  <form class="sheet" id="cancelForm" novalidate>
+    <div class="sheet-h"><h2 data-i18n="cancelTitle"></h2><button type="button" class="x" data-close data-i18n-aria="close">×</button></div>
+    <div class="cancel-what" id="cWhat"></div>
+    <label for="cPhone" data-i18n="cancelPhoneLabel"></label>
+    <input id="cPhone" type="tel" inputmode="tel" placeholder="0900123456" autocomplete="tel">
+    <div class="error" id="cError" hidden></div>
+    <button type="submit" class="primary danger" id="cSubmit"></button>
+  </form>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- Apps Script sem vloží dáta prvého mesiaca. Na GitHub Pages tu zostane text šablóny a ignoruje sa. -->
+<script type="application/json" id="boot"><?!= boot ?></script>
+<script>
+// =====================================================================
+// ADRESA SERVERA (Apps Script Web App URL, končí na /exec)
+// Používa sa iba vtedy, keď stránka beží na GitHub Pages.
+// =====================================================================
+const API_URL = 'https://script.google.com/macros/s/AKfycbyRDwZJKrAFWbQGynmJ8X3WzWIj-4G9Si9K6mWojLWrwX2JsHibTFMuJ2tIRs3JIjP8/exec';
+
+/** Beží stránka v Apps Scripte (google.script.run), alebo samostatne (GitHub Pages)? */
+const IN_GAS = typeof google !== 'undefined' && !!(google.script && google.script.run);
+const BOOT = (() => {
+  try { return JSON.parse(document.getElementById('boot').textContent); } catch (e) { return null; }
+})();
+
+// =====================================================================
+// PREKLADY – všetky texty stránky na jednom mieste
+// =====================================================================
+const skPlural = (n, one, few, many) => n === 1 ? one : (n >= 2 && n <= 4 ? few : many);
+const enPlural = (n, one, many) => n === 1 ? one : many;
+
+const I18N = {
+  sk: {
+    months: ['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'],
+    dowShort: ['Po','Ut','St','Št','Pi','So','Ne'],
+    dowLong: ['pondelok','utorok','streda','štvrtok','piatok','sobota','nedeľa'],
+    dowAbbr: ['po','ut','st','št','pi','so','ne'],
+    dm: d => d.getUTCDate() + '. ' + (d.getUTCMonth() + 1) + '.',
+    rangeSameMonth: (a, b) => a.getUTCDate() + '. – ' + b.getUTCDate() + '. ' + (b.getUTCMonth() + 1) + '.',
+    persons: n => n + ' ' + skPlural(n, 'osoba', 'osoby', 'osôb'),
+    nights: n => n + ' ' + skPlural(n, 'noc', 'noci', 'nocí'),
+    days: n => n + ' ' + skPlural(n, 'deň', 'dni', 'dní'),
+
+    prevMonth: 'Predchádzajúci mesiac', nextMonth: 'Nasledujúci mesiac', today: 'Dnes', close: 'Zavrieť',
+    legendDay: '☀️ cez deň', legendNight: '🌙 nocuje', legendPlus: 'Jano +3 = Jano a ďalší 3', legendEvent: 'udalosť',
+    fab: '+ Rezervovať',
+    pastDays: 'Zobraziť minulé dni ({n})', emptyMonth: 'V tomto mesiaci zatiaľ nie sú žiadne rezervácie.',
+    todayBadge: 'dnes', emptyDay: 'Zatiaľ tu nikto nie je.', addDay: '+ Pridať na tento deň',
+    mine: 'tvoja', edit: 'Upraviť', cancel: 'Zrušiť', contact: 'Kontakt: {name}', moreNames: '+ ďalší {n}',
+
+    titleNew: 'Nová rezervácia', titleEditVisit: 'Upraviť návštevu', titleEditEvent: 'Upraviť udalosť',
+    kindLabel: 'Čo pridávaš?', kindVisit: '🏠 Návšteva', kindEvent: '📅 Udalosť',
+    nameLabel: 'Meno (zobrazí sa v kalendári)', namePh: 'napr. Jano',
+    typeLabel: 'Typ návštevy', typeDay: '☀️ Cez deň', typeNight: '🌙 Nocujem', typeBoth: '☀️🌙 Oboje',
+    evNameLabel: 'Názov udalosti', evNamePh: 'napr. Workshop keramiky',
+    contactLabel: 'Kontaktná osoba', contactPh: 'napr. Jana',
+    from: 'Dátum od', to: 'Dátum do', arrival: 'Príchod', departure: 'Odchod',
+    timeLabel: 'Čas (nepovinné)', timePh: 'napr. 18:00–20:00',
+    personsLabel: 'Počet osôb (vrátane teba)', less: 'Menej', more: 'Viac',
+    phoneLabel: 'Telefónne číslo', phonePh: '0900123456 alebo +421900123456',
+    phoneHintNew: 'Nezobrazuje sa verejne. Slúži iba na úpravu alebo zrušenie rezervácie.',
+    phoneHintEdit: 'Zadaj telefón, ktorý si uviedol/a pri rezervácii.',
+    submitNew: 'Rezervovať', submitEdit: 'Uložiť zmeny', saving: 'Ukladám…', booking: 'Rezervujem…',
+    formNote: 'Telefón vidí iba správca domu. Rezervácia platí okamžite.',
+    sumPick: 'Vyber dátumy.',
+    sumEvent1: '📅 {date}', sumEventN: '📅 {from} – {to} ({days})',
+    sumDay1: '☀️ Cez deň: {date}', sumDayN: '☀️ Cez deň {days}: {from} – {to}',
+    sumNight: '{icon} {nights}: príchod {from}, odchod {to} ráno',
+    toastSaved: 'Rezervácia je uložená ✓', toastUpdated: 'Zmeny sú uložené ✓', toastCancelled: 'Rezervácia je zrušená',
+    cancelTitle: 'Zrušiť rezerváciu?', cancelPhoneLabel: 'Telefónne číslo zadané pri rezervácii',
+    cancelSubmit: 'Zrušiť rezerváciu', cancelling: 'Ruším…',
+
+    'err.PHONE_REQUIRED': 'Zadaj telefónne číslo.',
+    'err.BAD_MONTH': 'Neplatný mesiac.',
+    'err.NOT_FOUND': 'Rezervácia neexistuje alebo už bola zrušená.',
+    'err.ENDED': 'Rezervácia už skončila, nedá sa meniť.',
+    'err.RATE_LIMIT': 'Príliš veľa nesprávnych pokusov. Skús to znova o hodinu.',
+    'err.PHONE_MISMATCH': 'Telefónne číslo nesedí s touto rezerváciou.',
+    'err.CAPACITY': 'Noc {date} je už plná (kapacita {max} osôb).',
+    'err.BAD_KIND': 'Neplatný druh rezervácie.',
+    'err.NAME_REQUIRED': 'Zadaj meno.',
+    'err.EVENT_NAME_REQUIRED': 'Zadaj názov udalosti.',
+    'err.CONTACT_REQUIRED': 'Zadaj kontaktnú osobu.',
+    'err.BAD_VISIT_TYPE': 'Vyber typ návštevy.',
+    'err.BAD_DATE': 'Zadaj platný dátum.',
+    'err.TO_BEFORE_FROM': 'Dátum do nemôže byť skôr ako dátum od.',
+    'err.NIGHT_SAME_DAY': 'Pri prespávaní musí byť odchod aspoň o deň neskôr ako príchod.',
+    'err.START_LOCKED': 'Rezervácia už prebieha – začiatok sa nedá zmeniť.',
+    'err.PAST_DATE': 'Dátum nemôže byť v minulosti.',
+    'err.TOO_FAR': 'Rezervovať sa dá najviac {max} dní dopredu.',
+    'err.TOO_LONG': 'Rezervácia môže trvať najviac {max} dní.',
+    'err.BAD_PERSONS': 'Počet osôb musí byť od 1 do {max}.',
+    'err.TEXT_TOO_LONG': 'Text je príliš dlhý (najviac {max} znakov).',
+    'err.BAD_PHONE': 'Zadaj platné telefónne číslo, napr. 0900123456 alebo +421900123456.',
+    'err.NOT_SETUP': 'Aplikácia nie je pripravená. Správca musí spustiť funkciu setup().',
+    'err.BUSY': 'Systém je práve zaneprázdnený, skús to o chvíľu.',
+    'err.UNEXPECTED': 'Nastala neočakávaná chyba. Skús to prosím znova.',
+    'err.BAD_REQUEST': 'Neplatná požiadavka.',
+    'err.BAD_RESPONSE': 'Server vrátil neočakávanú odpoveď (kód {status}). Skontroluj nasadenie skriptu.',
+    'err.NO_API': 'Stránka nie je prepojená so serverom. Správca musí doplniť API_URL v index.html.',
+    loading: 'Načítavam…',
+    'err.NETWORK': 'Spojenie zlyhalo. Skontroluj internet a skús to znova.',
+  },
+  en: {
+    months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+    monthsShort: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    dowShort: ['Mo','Tu','We','Th','Fr','Sa','Su'],
+    dowLong: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+    dowAbbr: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    dm: d => d.getUTCDate() + ' ' + I18N.en.monthsShort[d.getUTCMonth()],
+    rangeSameMonth: (a, b) => a.getUTCDate() + '–' + b.getUTCDate() + ' ' + I18N.en.monthsShort[b.getUTCMonth()],
+    persons: n => n + ' ' + enPlural(n, 'person', 'people'),
+    nights: n => n + ' ' + enPlural(n, 'night', 'nights'),
+    days: n => n + ' ' + enPlural(n, 'day', 'days'),
+
+    prevMonth: 'Previous month', nextMonth: 'Next month', today: 'Today', close: 'Close',
+    legendDay: '☀️ day visit', legendNight: '🌙 overnight', legendPlus: 'John +3 = John and 3 others', legendEvent: 'event',
+    fab: '+ Book',
+    pastDays: 'Show past days ({n})', emptyMonth: 'No bookings this month yet.',
+    todayBadge: 'today', emptyDay: 'Nobody here yet.', addDay: '+ Add for this day',
+    mine: 'yours', edit: 'Edit', cancel: 'Cancel', contact: 'Contact: {name}', moreNames: '+ {n} more',
+
+    titleNew: 'New booking', titleEditVisit: 'Edit visit', titleEditEvent: 'Edit event',
+    kindLabel: 'What are you adding?', kindVisit: '🏠 Visit', kindEvent: '📅 Event',
+    nameLabel: 'Name (shown in the calendar)', namePh: 'e.g. John',
+    typeLabel: 'Type of visit', typeDay: '☀️ Day', typeNight: '🌙 Overnight', typeBoth: '☀️🌙 Both',
+    evNameLabel: 'Event name', evNamePh: 'e.g. Pottery workshop',
+    contactLabel: 'Contact person', contactPh: 'e.g. Jane',
+    from: 'From', to: 'To', arrival: 'Arrival', departure: 'Departure',
+    timeLabel: 'Time (optional)', timePh: 'e.g. 6–8 pm',
+    personsLabel: 'Number of people (including you)', less: 'Fewer', more: 'More',
+    phoneLabel: 'Phone number', phonePh: '+421900123456 or +44…',
+    phoneHintNew: 'Never shown publicly. Used only to edit or cancel your booking.',
+    phoneHintEdit: 'Enter the phone number you used for this booking.',
+    submitNew: 'Book', submitEdit: 'Save changes', saving: 'Saving…', booking: 'Booking…',
+    formNote: 'Only the house administrator can see your phone number. Bookings are confirmed immediately.',
+    sumPick: 'Pick the dates.',
+    sumEvent1: '📅 {date}', sumEventN: '📅 {from} – {to} ({days})',
+    sumDay1: '☀️ Day visit: {date}', sumDayN: '☀️ Day visit, {days}: {from} – {to}',
+    sumNight: '{icon} {nights}: arrive {from}, leave {to} morning',
+    toastSaved: 'Booking saved ✓', toastUpdated: 'Changes saved ✓', toastCancelled: 'Booking cancelled',
+    cancelTitle: 'Cancel this booking?', cancelPhoneLabel: 'Phone number used for the booking',
+    cancelSubmit: 'Cancel booking', cancelling: 'Cancelling…',
+
+    'err.PHONE_REQUIRED': 'Please enter your phone number.',
+    'err.BAD_MONTH': 'Invalid month.',
+    'err.NOT_FOUND': 'This booking does not exist or has already been cancelled.',
+    'err.ENDED': 'This booking has already ended and can no longer be changed.',
+    'err.RATE_LIMIT': 'Too many wrong attempts. Please try again in an hour.',
+    'err.PHONE_MISMATCH': 'The phone number does not match this booking.',
+    'err.CAPACITY': 'The night of {date} is already full (capacity {max} people).',
+    'err.BAD_KIND': 'Invalid booking type.',
+    'err.NAME_REQUIRED': 'Please enter a name.',
+    'err.EVENT_NAME_REQUIRED': 'Please enter the event name.',
+    'err.CONTACT_REQUIRED': 'Please enter a contact person.',
+    'err.BAD_VISIT_TYPE': 'Please choose the type of visit.',
+    'err.BAD_DATE': 'Please enter a valid date.',
+    'err.TO_BEFORE_FROM': 'The end date cannot be before the start date.',
+    'err.NIGHT_SAME_DAY': 'For an overnight stay, departure must be at least one day after arrival.',
+    'err.START_LOCKED': 'This booking has already started – the start date cannot be changed.',
+    'err.PAST_DATE': 'The date cannot be in the past.',
+    'err.TOO_FAR': 'You can book at most {max} days ahead.',
+    'err.TOO_LONG': 'A booking can last at most {max} days.',
+    'err.BAD_PERSONS': 'The number of people must be between 1 and {max}.',
+    'err.TEXT_TOO_LONG': 'The text is too long (max. {max} characters).',
+    'err.BAD_PHONE': 'Please enter a valid phone number, e.g. +421900123456.',
+    'err.NOT_SETUP': 'The app is not set up yet. The administrator must run setup().',
+    'err.BUSY': 'The system is busy right now, please try again in a moment.',
+    'err.UNEXPECTED': 'An unexpected error occurred. Please try again.',
+    'err.BAD_REQUEST': 'Invalid request.',
+    'err.BAD_RESPONSE': 'The server returned an unexpected response (code {status}). Check the script deployment.',
+    'err.NO_API': 'The page is not connected to the server. The administrator must set API_URL in index.html.',
+    loading: 'Loading…',
+    'err.NETWORK': 'Connection failed. Check your internet and try again.',
+  },
+};
+
+/** Jazyk: uložená voľba, inak hlavný jazyk telefónu (sk/cs => SK, ostatné => EN). */
+function detectLang() {
+  const saved = store.get('kd_lang', null);
+  if (saved === 'sk' || saved === 'en') return saved;
+  const main = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+  return /^(sk|cs)\b/i.test(main) ? 'sk' : 'en';
+}
+let LANG = 'sk';
+const L = () => I18N[LANG];
+/** Preklad s parametrami: t('pastDays', {n: 3}). */
+function t(key, params) {
+  const s = L()[key] != null ? L()[key] : (I18N.sk[key] != null ? I18N.sk[key] : key);
+  return String(s).replace(/\{(\w+)\}/g, (_, k) => (params && params[k] != null ? params[k] : ''));
+}
+function errText(code, params) {
+  const p = Object.assign({}, params);
+  if (p.date) p.date = dm(p.date);
+  return t('err.' + code, p);
+}
+
+// =====================================================================
+// STAV A POMOCNÉ FUNKCIE
+// =====================================================================
+const S = {
+  ym: null, today: null, settings: {}, items: [], cache: {},
+  selected: null, showPast: false, form: null, cancelItem: null, mine: new Set(),
+};
+
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const k in attrs || {}) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(3)) {
+    if (c == null || c === false || c === '') continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const profile = () => store.get('kd_profile', {});
+function addMine(id) {
+  S.mine.add(id);
+  store.set('kd_mine', Array.from(S.mine).slice(-100));
+}
+
+// Dátumy ako "YYYY-MM-DD", výpočty v UTC
+const P = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const F = d => d.toISOString().slice(0, 10);
+const addDays = (s, n) => { const d = P(s); d.setUTCDate(d.getUTCDate() + n); return F(d); };
+const diff = (a, b) => Math.round((P(b) - P(a)) / 864e5);
+const dow = s => (P(s).getUTCDay() + 6) % 7;
+const ymAdd = (ym, n) => { const [y, m] = ym.split('-').map(Number); return F(new Date(Date.UTC(y, m - 1 + n, 1))).slice(0, 7); };
+const lastDay = ym => F(new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)));
+const maxStr = (a, b) => (a > b ? a : b);
+// Formátovanie podľa jazyka
+const dm = s => L().dm(P(s));                                  // 5. 12. | 5 Dec
+const dmw = s => L().dowAbbr[dow(s)] + ' ' + dm(s);            // pi 5. 12. | Fri 5 Dec
+const dayLong = s => L().dowLong[dow(s)] + ' ' + dm(s);        // piatok 5. 12. | Friday 5 Dec
+function range(a, b) {
+  if (a === b) return dm(a);
+  const A = P(a), B = P(b);
+  return A.getUTCMonth() === B.getUTCMonth() && A.getUTCFullYear() === B.getUTCFullYear()
+    ? L().rangeSameMonth(A, B) : dm(a) + ' – ' + dm(b);
+}
+
+// =====================================================================
+// SERVER
+// =====================================================================
+/** Volanie servera. V Apps Scripte cez google.script.run, na GitHub Pages cez fetch (JSON API). */
+function call(fn, ...args) {
+  const done = r => (r && r.ok ? r.data : Promise.reject(new Error(errText((r && r.error) || 'UNEXPECTED', r && r.params))));
+  if (IN_GAS) {
+    return new Promise((resolve, reject) => {
+      google.script.run.withSuccessHandler(resolve)
+        .withFailureHandler(() => reject(new Error(errText('NETWORK'))))[fn](...args);
+    }).then(done);
+  }
+  return apiFetch(fn, args).then(done);
+}
+
+function apiFetch(fn, args) {
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL)) {
+    return Promise.reject(new Error(errText('NO_API')));
+  }
+  // credentials: 'omit' => prehliadač nepošle prihlasovacie cookies Googlu => žiadne /u/1/ presmerovanie.
+  const opts = { credentials: 'omit', redirect: 'follow' };
+  let url = API_URL;
+  if (fn === 'getMonthData') {
+    url += '?action=month&ym=' + encodeURIComponent(args[0]);
+  } else {
+    const bodies = {
+      createReservation: () => ({ action: 'create', input: args[0], ym: args[1] }),
+      updateReservation: () => ({ action: 'update', id: args[0], phone: args[1], input: args[2], ym: args[3] }),
+      cancelReservation: () => ({ action: 'cancel', id: args[0], phone: args[1], ym: args[2] }),
+    };
+    opts.method = 'POST';
+    // text/plain => "jednoduchá" požiadavka bez CORS preflightu (Apps Script ho nepodporuje).
+    opts.headers = { 'Content-Type': 'text/plain;charset=utf-8' };
+    opts.body = JSON.stringify(bodies[fn]());
+  }
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  if (ctrl) { opts.signal = ctrl.signal; setTimeout(() => ctrl.abort(), 30000); }
+  return fetch(url, opts).then(
+    res => res.text().then(text => {
+      try { return JSON.parse(text); } catch (e) {
+        // Server odpovedal, ale nie JSON-om (napr. chybová stránka Googlu).
+        console.error('API: neočakávaná odpoveď', fn, res.status, res.url, text.slice(0, 500));
+        throw new Error(errText('BAD_RESPONSE', { status: res.status }));
+      }
+    }),
+    err => {
+      // Požiadavka vôbec neprešla (sieť, CORS, časový limit).
+      console.error('API: požiadavka zlyhala', fn, err);
+      throw new Error(errText('NETWORK'));
+    });
+}
+function apply(data) {
+  S.today = data.today;
+  S.settings = data.settings;
+  S.items = data.items;
+}
+
+// =====================================================================
+// KTO JE KEDY V DOME
+// =====================================================================
+function presence(it, d) {
+  if (it.kind === 'EVENT') return it.from <= d && d <= it.to ? { event: true } : null;
+  const day = (it.visitType === 'DAY' || it.visitType === 'BOTH') && it.from <= d && d <= it.to;
+  const night = (it.visitType === 'NIGHT' || it.visitType === 'BOTH') && it.from <= d && d < it.to;
+  return day || night ? { day, night } : null;
+}
+function dayInfo(d) {
+  const events = [], visits = [];
+  let dayN = 0, nightN = 0;
+  for (const it of S.items) {
+    const p = presence(it, d);
+    if (!p) continue;
+    if (p.event) { events.push(it); continue; }
+    visits.push({ it, day: p.day, night: p.night });
+    if (p.day) dayN += it.persons;
+    if (p.night) nightN += it.persons;
+  }
+  return { events, visits, dayN, nightN };
+}
+const icon = v => (v.day && v.night ? '☀️🌙' : v.night ? '🌙' : '☀️');
+const visitLabel = it => it.name + (it.persons > 1 ? ' +' + (it.persons - 1) : '');
+const eventLabel = it => it.name + ' (' + it.contact + ')';
+const nightText = n => n + (S.settings.maxCapacity ? '/' + S.settings.maxCapacity : '');
+
+// =====================================================================
+// VYKRESLENIE
+// =====================================================================
+/** Statické texty v HTML (data-i18n, data-i18n-ph, data-i18n-aria) + nastavenia hlavičky. */
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  $('langSwitch').querySelectorAll('button').forEach(b => {
+    b.classList.toggle('on', b.dataset.lang === LANG);
+    b.setAttribute('aria-pressed', b.dataset.lang === LANG);
+  });
+
+  const st = S.settings;
+  const name = LANG === 'en' && st.houseNameEn ? st.houseNameEn : st.houseName;
+  $('houseName').textContent = name || '';
+  if (st.houseName) {
+    document.title = st.houseNameEn && st.houseNameEn !== st.houseName ? st.houseName + ' · ' + st.houseNameEn : st.houseName;
+  }
+  $('houseName').hidden = st.showTitle === false;
+  $('fNote').hidden = st.showFormNote === false;
+
+  const lg = st.legend || {};
+  const parts = [];
+  if (lg.day !== false) parts.push(t('legendDay'));
+  if (lg.night !== false) parts.push(t('legendNight'));
+  if (lg.plus !== false) parts.push(t('legendPlus'));
+  if (lg.event !== false) parts.push(h('span', null, h('span', { class: 'ev-mark' }, '▬'), ' ' + t('legendEvent')));
+  const legend = $('legend');
+  legend.replaceChildren();
+  parts.forEach((p, i) => { if (i) legend.append(' · '); legend.append(p); });
+  legend.hidden = !parts.length;
+}
+
+function render() {
+  const [y, m] = S.ym.split('-').map(Number);
+  $('monthLabel').textContent = cap(L().months[m - 1]) + ' ' + y;
+  applyStatic();
+  renderGrid();
+  renderAgenda();
+}
+
+function renderGrid() {
+  const first = S.ym + '-01', last = lastDay(S.ym);
+  const end = addDays(last, 6 - dow(last));
+  const grid = $('grid');
+  grid.replaceChildren(...L().dowShort.map(x => h('div', { class: 'dow' }, x)));
+  for (let d = addDays(first, -dow(first)); d <= end; d = addDays(d, 1)) {
+    const info = dayInfo(d), date = d;
+    const cls = ['cell', d.slice(0, 7) !== S.ym && 'out', d < S.today && 'past',
+      d === S.today && 'today', d === S.selected && 'sel'].filter(Boolean).join(' ');
+    const aria = dm(d) + (info.events.length ? ', 📅 ' + info.events.length : '')
+      + (info.dayN ? ', ☀️ ' + info.dayN : '') + (info.nightN ? ', 🌙 ' + info.nightN : '');
+    const names = info.visits.slice(0, 4).map(v => h('span', null, icon(v) + ' ' + visitLabel(v.it)));
+    if (info.visits.length > 4) names.push(h('span', null, t('moreNames', { n: info.visits.length - 4 })));
+    grid.append(h('button', { type: 'button', class: cls, 'aria-label': aria, onclick: () => selectDay(date) },
+      h('span', { class: 'num' }, P(d).getUTCDate()),
+      info.events.slice(0, 3).map(e => h('span', { class: 'ev', title: eventLabel(e) }, e.name)),
+      h('span', { class: 'names' }, names),
+      h('span', { class: 'counts' },
+        info.dayN ? h('span', null, '☀️' + info.dayN) : null,
+        info.nightN ? h('span', null, '🌙' + nightText(info.nightN)) : null)));
+  }
+}
+
+function renderAgenda() {
+  const box = $('agenda');
+  box.replaceChildren();
+  const first = S.ym + '-01', last = lastDay(S.ym);
+  const days = [];
+  for (let d = first; d <= last; d = addDays(d, 1)) {
+    const info = dayInfo(d);
+    if (info.events.length || info.visits.length || d === S.selected || d === S.today) days.push([d, info]);
+  }
+  const pastDays = days.filter(([d]) => d < S.today && d !== S.selected);
+  if (pastDays.length && !S.showPast) {
+    box.append(h('button', { type: 'button', class: 'past-toggle', onclick: () => { S.showPast = true; renderAgenda(); } },
+      t('pastDays', { n: pastDays.length })));
+  }
+  const shown = days.filter(([d]) => S.showPast || d >= S.today || d === S.selected);
+  if (!shown.length) box.append(h('p', { class: 'empty block' }, t('emptyMonth')));
+  for (const [d, info] of shown) box.append(dayCard(d, info));
+}
+
+function dayCard(d, info) {
+  const past = d < S.today;
+  const counts = [info.dayN ? '☀️ ' + info.dayN : '', info.nightN ? '🌙 ' + nightText(info.nightN) : ''].filter(Boolean).join('   ');
+  return h('section', { class: 'day' + (past ? ' past' : '') + (d === S.selected ? ' sel' : ''), id: 'd-' + d },
+    h('div', { class: 'day-h' },
+      h('div', { class: 'day-t' }, h('strong', null, cap(dayLong(d))),
+        d === S.today ? h('span', { class: 'badge' }, t('todayBadge')) : null),
+      h('div', { class: 'day-c' }, counts)),
+    info.events.map(entryEvent),
+    info.visits.map(entryVisit),
+    !info.events.length && !info.visits.length ? h('p', { class: 'empty' }, t('emptyDay')) : null,
+    past ? null : h('button', { type: 'button', class: 'add', onclick: () => openForm({ date: d }) }, t('addDay')));
+}
+
+function entryVisit(v) {
+  const it = v.it, sub = [L().persons(it.persons)];
+  if (it.from !== it.to) sub.push(range(it.from, it.to));
+  if (it.visitType !== 'DAY') sub.push(L().nights(diff(it.from, it.to)));
+  return h('div', { class: 'entry' },
+    h('span', { class: 'ico' }, icon(v)),
+    h('div', { class: 'main' },
+      h('div', { class: 'title' }, visitLabel(it), S.mine.has(it.id) ? h('span', { class: 'mine' }, t('mine')) : null),
+      h('div', { class: 'sub' }, sub.join(' · '))),
+    actions(it));
+}
+
+function entryEvent(it) {
+  const sub = [t('contact', { name: it.contact }), it.time, it.from !== it.to ? range(it.from, it.to) : ''].filter(Boolean);
+  return h('div', { class: 'entry event' },
+    h('span', { class: 'ico' }, '📅'),
+    h('div', { class: 'main' },
+      h('div', { class: 'title' }, it.name, S.mine.has(it.id) ? h('span', { class: 'mine' }, t('mine')) : null),
+      h('div', { class: 'sub' }, sub.join(' · '))),
+    actions(it));
+}
+
+function actions(it) {
+  if (it.to < S.today) return null;
+  return h('div', { class: 'acts' },
+    h('button', { type: 'button', class: 'act', onclick: () => openForm({ item: it }) }, t('edit')),
+    h('button', { type: 'button', class: 'act danger', onclick: () => openCancel(it) }, t('cancel')));
+}
+
+// =====================================================================
+// NAVIGÁCIA
+// =====================================================================
+function selectDay(d) {
+  if (d.slice(0, 7) !== S.ym) return goMonth(d.slice(0, 7), d);
+  S.selected = d;
+  render();
+  scrollToSelected();
+}
+function scrollToSelected() {
+  const el = S.selected && $('d-' + S.selected);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function goMonth(ym, sel) {
+  S.ym = ym;
+  S.selected = sel || null;
+  S.showPast = false;
+  const cached = S.cache[ym];
+  if (cached) { apply(cached); render(); if (sel) scrollToSelected(); }
+  else { S.items = []; render(); $('grid').classList.add('loading'); }
+  try {
+    const data = await call('getMonthData', ym);
+    S.cache[ym] = data;
+    if (S.ym === ym) { apply(data); render(); if (sel && !cached) scrollToSelected(); }
+  } catch (e) {
+    if (S.ym === ym) toast(e.message, true);
+  } finally {
+    if (S.ym === ym) $('grid').classList.remove('loading');
+  }
+  prefetch(ymAdd(ym, 1));
+}
+function prefetch(ym) {
+  if (S.cache[ym]) return;
+  call('getMonthData', ym).then(d => { S.cache[ym] = d; }).catch(() => {});
+}
+
+function setLang(lang) {
+  LANG = lang;
+  store.set('kd_lang', lang);
+  render();
+  if (!$('formOv').hidden) { formTexts(); syncForm(); }
+  if (!$('cancelOv').hidden) cancelTexts();
+}
+
+// =====================================================================
+// FORMULÁR
+// =====================================================================
+function setSeg(id, v) {
+  $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+}
+function openForm({ date, item } = {}) {
+  const p = profile(), edit = !!item;
+  const from = edit ? item.from : (date && date >= S.today ? date : S.today);
+  S.form = { edit, item, id: edit ? item.id : null, kind: edit ? item.kind : 'VISIT',
+    visitType: edit ? (item.visitType || 'DAY') : 'DAY', autoTo: false, prevFrom: from };
+
+  $('fKindRow').hidden = edit;
+  $('fName').value = edit && item.kind === 'VISIT' ? item.name : (p.name || '');
+  $('fEvName').value = edit && item.kind === 'EVENT' ? item.name : '';
+  $('fContact').value = edit && item.kind === 'EVENT' ? item.contact : (p.name || '');
+  $('fFrom').value = from;
+  $('fTo').value = edit ? item.to : from;
+  $('fTime').value = edit ? (item.time || '') : '';
+  $('fPersons').value = edit && item.persons ? item.persons : 1;
+  $('fPersons').max = S.settings.maxPersons || 30;
+  $('fPhone').value = p.phone || '';
+  const locked = edit && item.from < S.today;
+  $('fFrom').disabled = locked;
+  $('fFromNote').hidden = !locked;
+  $('fError').hidden = true;
+  formTexts();
+  syncForm();
+  openOverlay('formOv');
+}
+
+/** Texty formulára, ktoré závisia od režimu (nová / úprava). */
+function formTexts() {
+  const f = S.form, it = f.item;
+  $('fTitle').textContent = f.edit ? t(it.kind === 'EVENT' ? 'titleEditEvent' : 'titleEditVisit') : t('titleNew');
+  $('fPhoneHint').textContent = t(f.edit ? 'phoneHintEdit' : 'phoneHintNew');
+  $('fSubmit').textContent = t(f.edit ? 'submitEdit' : 'submitNew');
+}
+
+function syncForm() {
+  const f = S.form, ev = f.kind === 'EVENT', night = !ev && f.visitType !== 'DAY';
+  setSeg('fKind', f.kind);
+  setSeg('fType', f.visitType);
+  $('fVisitBox').hidden = ev;
+  $('fEventBox').hidden = !ev;
+  $('fPersonsBox').hidden = ev;
+  $('fTimeBox').hidden = !ev || !S.settings.eventTimeEnabled;
+  $('lFrom').textContent = t(night ? 'arrival' : 'from');
+  $('lTo').textContent = t(night ? 'departure' : 'to');
+
+  const from = $('fFrom').value;
+  $('fFrom').min = f.edit && f.item.from < S.today ? f.item.from : S.today;
+  if (from) {
+    const minTo = night ? addDays(from, 1) : from;
+    if (!$('fTo').value || $('fTo').value < minTo) { $('fTo').value = minTo; if (night) f.autoTo = true; }
+    else if (!night && f.autoTo && $('fTo').value === addDays(from, 1)) { $('fTo').value = from; f.autoTo = false; }
+    $('fTo').min = maxStr(minTo, S.today);
+  }
+  const s = summary();
+  $('fSummary').textContent = s.text;
+  $('fSummary').classList.toggle('warn', !!s.warn);
+}
+
+function summary() {
+  const f = S.form, from = $('fFrom').value, to = $('fTo').value;
+  if (!from || !to) return { text: t('sumPick'), warn: true };
+  if (to < from) return { text: errText('TO_BEFORE_FROM'), warn: true };
+  const n = diff(from, to);
+  if (f.kind === 'EVENT') {
+    return { text: n === 0 ? t('sumEvent1', { date: cap(dayLong(from)) })
+      : t('sumEventN', { from: dmw(from), to: dmw(to), days: L().days(n + 1) }) };
+  }
+  if (f.visitType === 'DAY') {
+    return { text: n === 0 ? t('sumDay1', { date: dayLong(from) })
+      : t('sumDayN', { days: L().days(n + 1), from: dmw(from), to: dmw(to) }) };
+  }
+  if (n < 1) return { text: errText('NIGHT_SAME_DAY'), warn: true };
+  return { text: t('sumNight', { icon: f.visitType === 'NIGHT' ? '🌙' : '☀️🌙', nights: L().nights(n), from: dmw(from), to: dmw(to) }) };
+}
+
+async function submitForm(e) {
+  e.preventDefault();
+  const f = S.form, ev = f.kind === 'EVENT';
+  const payload = {
+    kind: f.kind, visitType: f.visitType,
+    name: (ev ? $('fEvName') : $('fName')).value.trim(),
+    contact: $('fContact').value.trim(),
+    from: $('fFrom').value, to: $('fTo').value,
+    time: $('fTime').value.trim(),
+    persons: parseInt($('fPersons').value, 10) || 0,
+    phone: $('fPhone').value.trim(),
+  };
+  const err = !payload.name ? errText(ev ? 'EVENT_NAME_REQUIRED' : 'NAME_REQUIRED')
+    : ev && !payload.contact ? errText('CONTACT_REQUIRED')
+    : summary().warn ? summary().text
+    : !payload.phone ? errText('PHONE_REQUIRED') : '';
+  if (err) return showError('fError', err);
+
+  const ym = maxStr(payload.from, S.today).slice(0, 7);
+  busy('fSubmit', true, t(f.edit ? 'saving' : 'booking'));
+  try {
+    const res = f.edit
+      ? await call('updateReservation', f.id, payload.phone, payload, ym)
+      : await call('createReservation', payload, ym);
+    const p = profile();
+    if (!ev) p.name = payload.name;
+    p.phone = payload.phone;
+    store.set('kd_profile', p);
+    addMine(res.id);
+    afterChange(res.month, maxStr(payload.from, S.today));
+    closeOverlay('formOv');
+    toast(t(f.edit ? 'toastUpdated' : 'toastSaved'));
+  } catch (er) {
+    showError('fError', er.message);
+  } finally {
+    busy('fSubmit', false, t(f.edit ? 'submitEdit' : 'submitNew'));
+  }
+}
+
+function afterChange(month, sel) {
+  S.cache = {};
+  S.cache[month.ym] = month;
+  S.ym = month.ym;
+  apply(month);
+  S.selected = sel;
+  render();
+  setTimeout(scrollToSelected, 50);
+}
+
+// =====================================================================
+// ZRUŠENIE
+// =====================================================================
+function openCancel(it) {
+  S.cancelItem = it;
+  $('cPhone').value = profile().phone || '';
+  $('cError').hidden = true;
+  cancelTexts();
+  openOverlay('cancelOv');
+}
+function cancelTexts() {
+  const it = S.cancelItem;
+  $('cWhat').textContent = (it.kind === 'EVENT' ? '📅 ' + eventLabel(it) : visitLabel(it) + ' · ' + L().persons(it.persons))
+    + ' · ' + range(it.from, it.to);
+  $('cSubmit').textContent = t('cancelSubmit');
+}
+async function submitCancel(e) {
+  e.preventDefault();
+  const phone = $('cPhone').value.trim();
+  if (!phone) return showError('cError', errText('PHONE_REQUIRED'));
+  busy('cSubmit', true, t('cancelling'));
+  try {
+    const res = await call('cancelReservation', S.cancelItem.id, phone, S.ym);
+    const p = profile(); p.phone = phone; store.set('kd_profile', p);
+    afterChange(res.month, S.selected);
+    closeOverlay('cancelOv');
+    toast(t('toastCancelled'));
+  } catch (er) {
+    showError('cError', er.message);
+  } finally {
+    busy('cSubmit', false, t('cancelSubmit'));
+  }
+}
+
+// =====================================================================
+// UI DROBNOSTI
+// =====================================================================
+function openOverlay(id) { $(id).hidden = false; document.body.classList.add('modal-open'); }
+function closeOverlay(id) { $(id).hidden = true; document.body.classList.remove('modal-open'); }
+function showError(id, msg) { const el = $(id); el.textContent = msg; el.hidden = false; el.scrollIntoView({ block: 'nearest' }); }
+function busy(id, on, label) { $(id).disabled = on; $(id).textContent = label; }
+let toastTimer;
+function toast(msg, isErr) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.toggle('err', !!isErr);
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
+}
+
+// =====================================================================
+// UDALOSTI
+// =====================================================================
+$('prevBtn').onclick = () => goMonth(ymAdd(S.ym, -1));
+$('nextBtn').onclick = () => goMonth(ymAdd(S.ym, 1));
+$('todayBtn').onclick = () => (S.ym === S.today.slice(0, 7) ? selectDay(S.today) : goMonth(S.today.slice(0, 7), S.today));
+$('fab').onclick = () => openForm({ date: S.selected });
+$('langSwitch').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang); };
+$('form').addEventListener('submit', submitForm);
+$('cancelForm').addEventListener('submit', submitCancel);
+$('fKind').onclick = e => { const b = e.target.closest('button'); if (b) { S.form.kind = b.dataset.v; syncForm(); } };
+$('fType').onclick = e => { const b = e.target.closest('button'); if (b) { S.form.visitType = b.dataset.v; syncForm(); } };
+$('fFrom').addEventListener('change', () => {
+  const f = S.form, from = $('fFrom').value, to = $('fTo').value;
+  if (from && f.prevFrom && to >= f.prevFrom) $('fTo').value = addDays(from, diff(f.prevFrom, to)); // zachová dĺžku
+  f.prevFrom = from;
+  syncForm();
+});
+$('fTo').addEventListener('change', () => { S.form.autoTo = false; syncForm(); });
+const stepPersons = n => {
+  const max = S.settings.maxPersons || 30;
+  $('fPersons').value = Math.min(max, Math.max(1, (parseInt($('fPersons').value, 10) || 1) + n));
+};
+$('pMinus').onclick = () => stepPersons(-1);
+$('pPlus').onclick = () => stepPersons(1);
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) closeOverlay(ov.id); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.overlay:not([hidden])').forEach(ov => closeOverlay(ov.id));
+});
+
+// =====================================================================
+// ŠTART
+// =====================================================================
+(function init() {
+  LANG = detectLang();
+  S.mine = new Set(store.get('kd_mine', []));
+  const fail = msg => {
+    applyStatic();
+    $('fab').hidden = true;
+    $('grid').classList.remove('loading');
+    $('agenda').replaceChildren(h('p', { class: 'empty block' }, msg));
+  };
+  const start = data => {
+    S.cache[data.ym] = data;
+    S.ym = data.ym;
+    apply(data);
+    S.selected = S.today;
+    render();
+    prefetch(ymAdd(S.ym, 1));
+  };
+  // Apps Script: dáta prvého mesiaca sú už vložené v stránke.
+  if (BOOT) return BOOT.ok ? start(BOOT.data) : fail(errText(BOOT.error, BOOT.params));
+
+  // GitHub Pages: najprv prázdny kalendár aktuálneho mesiaca, potom dáta zo servera.
+  if (document.title.indexOf('<?') >= 0) document.title = 'Rezervácie · Bookings';
+  const now = new Date();
+  S.today = F(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
+  S.ym = S.today.slice(0, 7);
+  S.selected = S.today;
+  render();
+  $('grid').classList.add('loading');
+  $('agenda').replaceChildren(h('p', { class: 'empty block' }, t('loading')));
+  call('getMonthData', S.ym)
+    .then(data => { $('grid').classList.remove('loading'); start(data); })
+    .catch(e => fail(e.message));
+})();
+</script>
+</body>
+</html>
