@@ -88,7 +88,9 @@
 
   /* Prvé načítanie na GitHub Pages: kostra kalendára + spinner, kým neprídu dáta zo servera.
      Názov domu, legenda a tlačidlo + Pridať sa ukážu až s dátami (žiadne „preskakovanie“). */
-  body.booting #houseName, body.booting .legend, body.booting .fab { visibility: hidden; }
+  body.booting .legend, body.booting .fab { visibility: hidden; }
+  /* Názov domu počas načítavania nezaberá miesto (keď je vypnutý, obsah by po načítaní poskočil). */
+  body.booting #houseName { display: none; }
   body.booting .cell { pointer-events: none; animation: kd-pulse 1.2s ease-in-out infinite; }
   body.booting .cell .num { color: var(--muted); opacity: .5; }
   body.booting .cell.today .num { background: transparent; }
@@ -839,7 +841,8 @@ function applyStatic() {
   const parts = [];
   if (lg.aarti !== false) parts.push(h('span', null, aartiIco(), ' ' + t('legendAarti')));
   if (lg.night !== false) parts.push(t('legendNight'));
-  if (lg.plus !== false) parts.push(t('legendPlus'));
+  // „Jano +3 = …“ je predvolene vypnuté – zobrazí sa iba ak ho server výslovne zapne (SHOW_LEGEND_PLUS = TRUE).
+  if (lg.plus === true) parts.push(t('legendPlus'));
   if (lg.event !== false) parts.push(h('span', null, h('span', { class: 'ev-mark' }, '▬'), ' ' + t('legendEvent')));
   if (lg.other !== false) parts.push(h('span', null, h('span', { class: 'ot-mark' }, '▬'), ' ' + t('legendOther')));
   const legend = $('legend');
