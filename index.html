@@ -85,6 +85,28 @@
   /* Kalendár */
   .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 8px; transition: opacity .15s; }
   .grid.loading { opacity: .45; }
+
+  /* Prvé načítanie na GitHub Pages: kostra kalendára + spinner, kým neprídu dáta zo servera.
+     Názov domu, legenda a tlačidlo + Pridať sa ukážu až s dátami (žiadne „preskakovanie“). */
+  body.booting #houseName, body.booting .legend, body.booting .fab { visibility: hidden; }
+  body.booting .cell { pointer-events: none; animation: kd-pulse 1.2s ease-in-out infinite; }
+  body.booting .cell .num { color: var(--muted); opacity: .5; }
+  body.booting .cell.today .num { background: transparent; }
+  @keyframes kd-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  .boot-loader {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    margin: 28px 0; color: var(--muted); font-size: 14px;
+  }
+  .spinner {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 3px solid var(--line); border-top-color: var(--accent);
+    animation: kd-spin .8s linear infinite;
+  }
+  @keyframes kd-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    body.booting .cell { animation: none; opacity: .6; }
+    .spinner { animation-duration: 2.5s; }
+  }
   .dow { font-size: 11px; color: var(--muted); text-align: center; font-weight: 600; padding: 2px 0; }
   .cell {
     position: relative; display: flex; flex-direction: column; align-items: stretch; text-align: left;
@@ -402,7 +424,7 @@
 // ADRESA SERVERA (Apps Script Web App URL, končí na /exec)
 // Používa sa iba vtedy, keď stránka beží na GitHub Pages.
 // =====================================================================
-const API_URL = 'https://script.google.com/macros/s/AKfycbxKPaN8Q8YaQRvtWFc6Mxqc57EFvWSVoaomdmFsYzQg1_njTfTaFYVjrgjP-5UHzMO2YA/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyRDwZJKrAFWbQGynmJ8X3WzWIj-4G9Si9K6mWojLWrwX2JsHibTFMuJ2tIRs3JIjP8/exec';
 
 /** Beží stránka v Apps Scripte (google.script.run), alebo samostatne (GitHub Pages)? */
 const IN_GAS = typeof google !== 'undefined' && !!(google.script && google.script.run);
@@ -1295,12 +1317,13 @@ document.addEventListener('keydown', e => {
   LANG = detectLang();
   S.mine = new Set(store.get('kd_mine', []));
   const fail = msg => {
+    document.body.classList.remove('booting');
     applyStatic();
     $('fab').hidden = true;
-    $('grid').classList.remove('loading');
     $('agenda').replaceChildren(h('p', { class: 'empty block' }, msg));
   };
   const start = data => {
+    document.body.classList.remove('booting');
     S.cache[data.ym] = data;
     S.ym = data.ym;
     apply(data);
@@ -1311,18 +1334,19 @@ document.addEventListener('keydown', e => {
   // Apps Script: dáta prvého mesiaca sú už vložené v stránke.
   if (BOOT) return BOOT.ok ? start(BOOT.data) : fail(errText(BOOT.error, BOOT.params));
 
-  // GitHub Pages: najprv prázdny kalendár aktuálneho mesiaca, potom dáta zo servera.
+  // GitHub Pages: najprv kostra kalendára aktuálneho mesiaca so spinnerom, potom dáta zo servera.
   // Pozor: v tomto súbore nesmie byť znak „<“ hneď pred „?“ – Apps Script by ho čítal ako začiatok šablóny.
   if (document.title.indexOf('<' + '?') >= 0) document.title = 'Rezervácie · Bookings';
   const now = new Date();
   S.today = F(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
   S.ym = S.today.slice(0, 7);
-  S.selected = S.today;
+  S.selected = null;
+  document.body.classList.add('booting');
   render();
-  $('grid').classList.add('loading');
-  $('agenda').replaceChildren(h('p', { class: 'empty block' }, t('loading')));
+  $('agenda').replaceChildren(h('div', { class: 'boot-loader', role: 'status', 'aria-live': 'polite' },
+    h('div', { class: 'spinner', 'aria-hidden': 'true' }), t('loading')));
   call('getMonthData', S.ym)
-    .then(data => { $('grid').classList.remove('loading'); start(data); })
+    .then(start)
     .catch(e => fail(e.message));
 })();
 </script>
