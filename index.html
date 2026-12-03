@@ -77,6 +77,11 @@
   .legend .ev-mark { color: var(--event); }
   .legend .ot-mark { color: var(--other); }
   /* Ikona aarti (lampička v lotose) – vložená ako SVG, netreba žiadny súbor navyše */
+  /* Ikona postele (prespávanie) – vložená ako SVG, rovnako ako aarti */
+  .bed-ico {
+    display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.28em;
+    background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%222%22 y=%228%22 width=%223.4%22 height=%2219%22 rx=%221.2%22 fill=%22%235165d8%22/%3E%3Crect x=%2226.6%22 y=%2214%22 width=%223.4%22 height=%2213%22 rx=%221.2%22 fill=%22%235165d8%22/%3E%3Crect x=%225%22 y=%2218%22 width=%2222%22 height=%225%22 rx=%221%22 fill=%22%236c80ec%22/%3E%3Crect x=%226.2%22 y=%2213%22 width=%227.4%22 height=%225.2%22 rx=%222.4%22 fill=%22%23e6eaff%22/%3E%3Cpath d=%22M12.8 15.2h12.6c.9 0 1.6.7 1.6 1.6v1.4H12.8z%22 fill=%22%239aabf8%22/%3E%3Crect x=%225%22 y=%2223%22 width=%2222%22 height=%221.8%22 fill=%22%235165d8%22/%3E%3C/svg%3E") center / contain no-repeat;
+  }
   .aarti-ico {
     display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.28em;
     background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 1.5c2.4 4.6 5.6 7.6 5.6 11.4a5.6 5.6 0 0 1-11.2 0c0-3.8 3.2-6.8 5.6-11.4z%22 fill=%22%23ff9d1c%22/%3E%3Cpath d=%22M16 6.2c1.3 2.5 2.7 4 2.7 6.2a2.7 2.7 0 0 1-5.4 0c0-2.2 1.4-3.7 2.7-6.2z%22 fill=%22%23fff1b8%22/%3E%3Cpath d=%22M10 17.2h12l-1.3 3.2h-9.4z%22 fill=%22%23e2771c%22/%3E%3Crect x=%229.6%22 y=%2216.4%22 width=%2212.8%22 height=%221.6%22 rx=%22.8%22 fill=%22%23ffc94a%22/%3E%3Cpath d=%22M1.5 19.5c4.3.1 7.8 1.8 9.8 4.8H5.4c-2-.8-3.4-2.6-3.9-4.8z%22 fill=%22%23d9822b%22/%3E%3Cpath d=%22M30.5 19.5c-4.3.1-7.8 1.8-9.8 4.8h5.9c2-.8 3.4-2.6 3.9-4.8z%22 fill=%22%23d9822b%22/%3E%3Cpath d=%22M6.5 17.6c3.4.6 5.9 2.8 6.9 6.7H8.1c-1.2-1.8-1.7-4-1.6-6.7z%22 fill=%22%23ec9a3a%22/%3E%3Cpath d=%22M25.5 17.6c-3.4.6-5.9 2.8-6.9 6.7h5.3c1.2-1.8 1.7-4 1.6-6.7z%22 fill=%22%23ec9a3a%22/%3E%3Cpath d=%22M16 17.8c2.3 1.7 3.5 3.8 3.5 6.5h-7c0-2.7 1.2-4.8 3.5-6.5z%22 fill=%22%23f6ae45%22/%3E%3Cpath d=%22M4.6 24.3h22.8c-.9 2-3 3.2-5.4 3.2H10c-2.4 0-4.5-1.2-5.4-3.2z%22 fill=%22%23c8661f%22/%3E%3Crect x=%2211%22 y=%2227.3%22 width=%2210%22 height=%222.2%22 rx=%221.1%22 fill=%22%23a8521a%22/%3E%3C/svg%3E") center / contain no-repeat;
@@ -127,9 +132,11 @@
   .names { display: none; }
   .counts { margin-top: auto; font-size: 10.5px; line-height: 1.25; letter-spacing: -.2px; white-space: nowrap; }
   .counts span { display: block; }
-  .counts .aarti-ico { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; margin: 0; }
+  .counts .aarti-ico, .counts .bed-ico { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; margin: 0; }
+  .counts .bed-ico { margin-right: 1px; }
   .day-c { display: flex; align-items: center; gap: 8px; }
-  .day-c .aarti-ico { width: 18px; height: 18px; }
+  .day-c .aarti-ico, .day-c .bed-ico { width: 18px; height: 18px; }
+  .day-c .bed-ico { margin-right: 2px; }
 
   /* Zoznam dní */
   .past-toggle {
@@ -170,7 +177,7 @@
   }
   .info-body a { color: var(--accent); }
   .ico { font-size: 18px; width: 44px; text-align: center; flex-shrink: 0; white-space: nowrap; letter-spacing: -2px; }
-  .ico .aarti-ico { width: 1.15em; height: 1.15em; }
+  .ico .aarti-ico, .ico .bed-ico { width: 1.15em; height: 1.15em; }
   .main { flex: 1; min-width: 0; }
   .title { font-weight: 600; overflow-wrap: anywhere; }
   .entry.event .title { color: var(--event); }
@@ -337,8 +344,8 @@
       <label data-i18n="typeLabel"></label>
       <div class="seg" id="fType">
         <button type="button" data-v="AARTI"><span class="aarti-ico"></span> <span data-i18n="typeAarti"></span></button>
-        <button type="button" data-v="NIGHT">🌙 <span data-i18n="typeNight"></span></button>
-        <button type="button" data-v="BOTH"><span class="aarti-ico"></span>🌙 <span data-i18n="typeBoth"></span></button>
+        <button type="button" data-v="NIGHT"><span class="bed-ico"></span> <span data-i18n="typeNight"></span></button>
+        <button type="button" data-v="BOTH"><span class="aarti-ico"></span><span class="bed-ico"></span> <span data-i18n="typeBoth"></span></button>
       </div>
     </div>
 
@@ -484,7 +491,7 @@ const I18N = {
     days: n => n + ' ' + skPlural(n, 'deň', 'dni', 'dní'),
 
     prevMonth: 'Predchádzajúci mesiac', nextMonth: 'Nasledujúci mesiac', today: 'Dnes', close: 'Zavrieť',
-    legendAarti: 'aarti', legendNight: '🌙 nocuje', legendPlus: 'Jano +3 = Jano a ďalší 3', legendEvent: 'udalosť', legendOther: 'iné',
+    legendAarti: 'aarti', legendNight: 'nocuje', legendPlus: 'Jano +3 = Jano a ďalší 3', legendEvent: 'udalosť', legendOther: 'iné',
     fab: '+ Pridať',
     pastDays: 'Zobraziť minulé dni ({n})', emptyMonth: 'V tomto mesiaci zatiaľ nie sú žiadne rezervácie.',
     todayBadge: 'dnes', emptyDay: 'Zatiaľ tu nikto nie je.', addDay: '+ Pridať na tento deň',
@@ -590,7 +597,7 @@ const I18N = {
     days: n => n + ' ' + enPlural(n, 'day', 'days'),
 
     prevMonth: 'Previous month', nextMonth: 'Next month', today: 'Today', close: 'Close',
-    legendAarti: 'aarti', legendNight: '🌙 overnight', legendPlus: 'John +3 = John and 3 others', legendEvent: 'event', legendOther: 'other',
+    legendAarti: 'aarti', legendNight: 'overnight', legendPlus: 'John +3 = John and 3 others', legendEvent: 'event', legendOther: 'other',
     fab: '+ Add',
     pastDays: 'Show past days ({n})', emptyMonth: 'No bookings this month yet.',
     todayBadge: 'today', emptyDay: 'Nobody here yet.', addDay: '+ Add for this day',
@@ -842,14 +849,15 @@ function dayInfo(d) {
   }
   return { events, others, visits, nightN, aarti, empty: !events.length && !others.length && !visits.length };
 }
-/** Súhrn dňa: 🌙 počet nocujúcich a ako posledná ikona aarti (ak ho niekto v ten deň robí). */
+/** Súhrn dňa: posteľ + počet nocujúcich a ako posledná ikona aarti (ak ho niekto v ten deň robí). */
 const daySummary = (info, tag) => [
-  info.nightN ? h(tag, { class: 'sum-night' }, '🌙' + nightText(info.nightN)) : null,
+  info.nightN ? h(tag, { class: 'sum-night' }, bedIco(), nightText(info.nightN)) : null,
   info.aarti ? h(tag, { class: 'sum-aarti' }, aartiIco()) : null,
 ];
 const aartiIco = () => h('span', { class: 'aarti-ico', role: 'img', 'aria-label': t('aarti') });
-/** Ikony návštevy v daný deň: aarti a/alebo 🌙. */
-const icon = v => [v.aarti ? aartiIco() : null, v.night ? '🌙' : null];
+const bedIco = () => h('span', { class: 'bed-ico', role: 'img', 'aria-label': t('legendNight') });
+/** Ikony návštevy v daný deň: aarti a/alebo posteľ. */
+const icon = v => [v.aarti ? aartiIco() : null, v.night ? bedIco() : null];
 // "Jano +3" iba pri prespávaní – pri samotnom aarti sa počet osôb neuvádza.
 const visitLabel = it => it.name + (it.visitType !== 'AARTI' && it.persons > 1 ? ' +' + (it.persons - 1) : '');
 const eventLabel = it => it.name + (it.contact ? ' (' + it.contact + ')' : '');
@@ -897,7 +905,7 @@ function applyStatic() {
   const lg = st.legend || {};
   const parts = [];
   if (lg.aarti !== false) parts.push(h('span', null, aartiIco(), ' ' + t('legendAarti')));
-  if (lg.night !== false) parts.push(t('legendNight'));
+  if (lg.night !== false) parts.push(h('span', null, bedIco(), ' ' + t('legendNight')));
   // „Jano +3 = …“ je predvolene vypnuté – zobrazí sa iba ak ho server výslovne zapne (SHOW_LEGEND_PLUS = TRUE).
   if (lg.plus === true) parts.push(t('legendPlus'));
   if (lg.event !== false) parts.push(h('span', null, h('span', { class: 'ev-mark' }, '▬'), ' ' + t('legendEvent')));
@@ -927,8 +935,8 @@ function renderGrid() {
       d === S.today && 'today', d === S.selected && 'sel'].filter(Boolean).join(' ');
     const aria = dm(d) + (info.events.length ? ', 📅 ' + info.events.length : '')
       + (info.others.length ? ', 📌 ' + info.others.length : '')
-      + (info.aarti ? ', ' + t('aarti') : '') + (info.nightN ? ', 🌙 ' + info.nightN : '');
-    // V bunke iba mená (+ ďalší ľudia); ikony aarti/🌙 pri ľuďoch sú až v detaile dňa.
+      + (info.aarti ? ', ' + t('aarti') : '') + (info.nightN ? ', ' + t('legendNight') + ' ' + info.nightN : '');
+    // V bunke iba mená (+ ďalší ľudia); ikony aarti/postele pri ľuďoch sú až v detaile dňa.
     const names = info.visits.slice(0, 4).map(v => h('span', null, visitLabel(v.it)));
     if (info.visits.length > 4) names.push(h('span', null, t('moreNames', { n: info.visits.length - 4 })));
     const bars = info.events.map(e => ['ev', e]).concat(info.others.map(o => ['ev other', o])).slice(0, 3);
@@ -1158,7 +1166,7 @@ function syncForm() {
   // Polia dátumov nemajú obmedzenia min/max – pri ručnom písaní by prekážali.
   // Nesprávny dátum ukáže zhrnutie (červeno) a odoslanie ho nepustí.
   const s = summary();
-  const ico = s.ico === 'aarti' ? [aartiIco(), ' '] : s.ico === 'night' ? ['🌙 '] : s.ico === 'both' ? [aartiIco(), '🌙 '] : [];
+  const ico = s.ico === 'aarti' ? [aartiIco(), ' '] : s.ico === 'night' ? [bedIco(), ' '] : s.ico === 'both' ? [aartiIco(), bedIco(), ' '] : [];
   $('fSummary').replaceChildren(...ico, s.text);
   $('fSummary').classList.toggle('warn', !!s.warn);
 }
