@@ -88,7 +88,7 @@
 
   /* Prvé načítanie na GitHub Pages: kostra kalendára + spinner, kým neprídu dáta zo servera.
      Názov domu, legenda a tlačidlo + Pridať sa ukážu až s dátami (žiadne „preskakovanie“). */
-  body.booting .legend, body.booting .fab { visibility: hidden; }
+  body.booting .legend, body.booting .fab, body.booting .site-foot { visibility: hidden; }
   /* Názov domu počas načítavania nezaberá miesto (keď je vypnutý, obsah by po načítaní poskočil). */
   body.booting #houseName { display: none; }
   body.booting .cell { pointer-events: none; animation: kd-pulse 1.2s ease-in-out infinite; }
@@ -255,6 +255,13 @@
   .primary.danger { background: var(--danger); }
   .primary:disabled { opacity: .6; }
   .privacy { font-size: 12px; color: var(--muted); margin: 12px 0 0; text-align: center; }
+  /* Päta s nenápadným odkazom na kontaktný formulár */
+  .site-foot { text-align: center; margin: 28px 0 8px; }
+  .link-btn {
+    border: 0; background: transparent; color: var(--muted); font-size: 13px;
+    text-decoration: underline; text-underline-offset: 3px; padding: 8px 12px;
+  }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .cancel-what { margin: 10px 0 0; padding: 10px 12px; background: var(--bg); border-radius: 10px; font-weight: 600; }
 
   .toast {
@@ -303,6 +310,9 @@
 
   <div class="grid" id="grid"></div>
   <div id="agenda"></div>
+  <footer class="site-foot" id="siteFoot" hidden>
+    <button type="button" class="link-btn" id="contactBtn" data-i18n="contactLink"></button>
+  </footer>
 </div>
 
 <button type="button" class="fab" id="fab" data-i18n="fab"></button>
@@ -417,6 +427,27 @@
   </form>
 </div>
 
+<!-- Kontaktný formulár: Nahlásiť problém · Kontakt -->
+<div class="overlay" id="contactOv" hidden>
+  <form class="sheet" id="contactForm" novalidate>
+    <div class="sheet-h"><h2 data-i18n="contactTitle"></h2><button type="button" class="x" data-close data-i18n-aria="close">×</button></div>
+    <p class="hint" data-i18n="contactIntro"></p>
+    <label for="kMessage" data-i18n="contactMessage"></label>
+    <textarea id="kMessage" maxlength="2000" rows="5" data-i18n-ph="contactMessagePh"></textarea>
+    <label for="kName" data-i18n="contactName"></label>
+    <input id="kName" maxlength="60" autocomplete="name">
+    <label for="kEmail" data-i18n="contactEmail"></label>
+    <input id="kEmail" type="email" inputmode="email" maxlength="120" autocomplete="email" data-i18n-ph="emailPh">
+    <label for="kPhone" data-i18n="contactPhone"></label>
+    <input id="kPhone" type="tel" inputmode="tel" autocomplete="tel" data-i18n-ph="phonePh">
+    <!-- Skryté pole proti robotom – človek ho nevidí ani nevyplní -->
+    <div class="hp" aria-hidden="true"><label for="kWebsite">Website</label><input id="kWebsite" tabindex="-1" autocomplete="off"></div>
+    <div class="error" id="kError" hidden></div>
+    <button type="submit" class="primary" id="kSubmit"></button>
+    <p class="privacy" data-i18n="contactNote"></p>
+  </form>
+</div>
+
 <div class="toast" id="toast" hidden></div>
 
 <!-- Apps Script sem vloží dáta prvého mesiaca. Na GitHub Pages tu zostane text šablóny a ignoruje sa. -->
@@ -498,6 +529,18 @@ const I18N = {
     toastSaved: 'Uložené ✓', toastUpdated: 'Zmeny sú uložené ✓', toastCancelled: 'Rezervácia je zrušená',
     cancelTitle: 'Zrušiť rezerváciu?', cancelPhoneLabel: 'Telefónne číslo zadané pri rezervácii',
     cancelSubmit: 'Zrušiť rezerváciu', cancelling: 'Ruším…',
+    contactLink: 'Nahlásiť problém · Kontakt', contactTitle: 'Nahlásiť problém / kontakt',
+    contactIntro: 'Niečo nefunguje alebo máš otázku? Napíš nám – správa príde správcovi kalendára.',
+    contactMessage: 'Správa', contactMessagePh: 'Čo sa stalo, čo si chcel(a) urobiť, prípadne otázka…',
+    emailPh: 'meno@example.com',
+    contactName: 'Meno', contactEmail: 'E-mail (odpovieme naň)', contactPhone: 'Telefón (nepovinné)',
+    contactSend: 'Odoslať', contactSending: 'Odosielam…', contactSent: 'Správa odoslaná ✓',
+    contactNote: 'Tvoje údaje použijeme iba na odpoveď na túto správu.',
+    'err.MESSAGE_REQUIRED': 'Napíš správu.',
+    'err.BAD_EMAIL': 'Zadaj platný e-mail, napr. meno@example.com.',
+    'err.CONTACT_DISABLED': 'Kontaktný formulár je momentálne vypnutý.',
+    'err.CONTACT_LIMIT': 'Dnes už prišlo priveľa správ. Skús to prosím zajtra.',
+    'err.CONTACT_SEND_FAILED': 'Správu sa nepodarilo odoslať. Skús to prosím neskôr.',
 
     'err.PHONE_REQUIRED': 'Zadaj telefónne číslo.',
     'err.KEYS_REQUIRED': 'Vyber, či máš kľúče zabezpečené.',
@@ -592,6 +635,18 @@ const I18N = {
     toastSaved: 'Saved ✓', toastUpdated: 'Changes saved ✓', toastCancelled: 'Booking cancelled',
     cancelTitle: 'Cancel this booking?', cancelPhoneLabel: 'Phone number used for the booking',
     cancelSubmit: 'Cancel booking', cancelling: 'Cancelling…',
+    contactLink: 'Report a problem · Contact', contactTitle: 'Report a problem / contact',
+    contactIntro: 'Something not working or have a question? Write to us – the message goes to the calendar administrator.',
+    contactMessage: 'Message', contactMessagePh: 'What happened, what you were trying to do, or your question…',
+    emailPh: 'name@example.com',
+    contactName: 'Name', contactEmail: 'E-mail (we will reply to it)', contactPhone: 'Phone (optional)',
+    contactSend: 'Send', contactSending: 'Sending…', contactSent: 'Message sent ✓',
+    contactNote: 'We will use your details only to reply to this message.',
+    'err.MESSAGE_REQUIRED': 'Please write a message.',
+    'err.BAD_EMAIL': 'Please enter a valid e-mail, e.g. name@example.com.',
+    'err.CONTACT_DISABLED': 'The contact form is currently disabled.',
+    'err.CONTACT_LIMIT': 'Too many messages today. Please try again tomorrow.',
+    'err.CONTACT_SEND_FAILED': 'The message could not be sent. Please try again later.',
 
     'err.PHONE_REQUIRED': 'Please enter your phone number.',
     'err.KEYS_REQUIRED': 'Please choose whether you have keys arranged.',
@@ -735,6 +790,7 @@ function apiFetch(fn, args) {
       createReservation: () => ({ action: 'create', input: args[0], ym: args[1] }),
       updateReservation: () => ({ action: 'update', id: args[0], phone: args[1], input: args[2], ym: args[3] }),
       cancelReservation: () => ({ action: 'cancel', id: args[0], phone: args[1], ym: args[2] }),
+      sendContact: () => ({ action: 'contact', input: args[0] }),
     };
     opts.method = 'POST';
     // text/plain => "jednoduchá" požiadavka bez CORS preflightu (Apps Script ho nepodporuje).
@@ -836,6 +892,7 @@ function applyStatic() {
   }
   $('houseName').hidden = st.showTitle === false;
   $('fNote').hidden = st.showFormNote === false;
+  $('siteFoot').hidden = st.contactEnabled !== true;
 
   const lg = st.legend || {};
   const parts = [];
@@ -1226,6 +1283,43 @@ function afterChange(month, sel) {
 // =====================================================================
 // ZRUŠENIE
 // =====================================================================
+// =====================================================================
+// KONTAKT – Nahlásiť problém
+// =====================================================================
+function openContact() {
+  const p = profile();
+  $('kName').value = $('kName').value || p.name || '';
+  $('kEmail').value = $('kEmail').value || p.email || '';
+  $('kPhone').value = $('kPhone').value || p.phone || '';
+  $('kError').hidden = true;
+  $('kSubmit').textContent = t('contactSend');
+  openOverlay('contactOv');
+}
+async function submitContact(e) {
+  e.preventDefault();
+  const payload = {
+    message: $('kMessage').value.trim(), name: $('kName').value.trim(),
+    email: $('kEmail').value.trim(), phone: $('kPhone').value.trim(),
+    website: $('kWebsite').value, lang: LANG, ym: S.ym, ua: navigator.userAgent,
+  };
+  const err = !payload.message ? errText('MESSAGE_REQUIRED')
+    : !payload.name ? errText('NAME_REQUIRED')
+    : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payload.email) ? errText('BAD_EMAIL') : '';
+  if (err) return showError('kError', err);
+  busy('kSubmit', true, t('contactSending'));
+  try {
+    await call('sendContact', payload);
+    const p = profile(); p.email = payload.email; if (payload.phone) p.phone = payload.phone; store.set('kd_profile', p);
+    $('kMessage').value = '';
+    closeOverlay('contactOv');
+    toast(t('contactSent'));
+  } catch (er) {
+    showError('kError', er.message);
+  } finally {
+    busy('kSubmit', false, t('contactSend'));
+  }
+}
+
 function openCancel(it) {
   S.cancelItem = it;
   $('cPhone').value = profile().phone || '';
@@ -1285,6 +1379,8 @@ $('fab').onclick = () => openForm({ date: S.selected });
 $('langSwitch').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang); };
 $('form').addEventListener('submit', submitForm);
 $('cancelForm').addEventListener('submit', submitCancel);
+$('contactForm').addEventListener('submit', submitContact);
+$('contactBtn').onclick = openContact;
 $('fKind').onclick = e => { const b = e.target.closest('button'); if (b) { S.form.kind = b.dataset.v; fixTo(); syncForm(); } };
 $('fType').onclick = e => { const b = e.target.closest('button'); if (b) { S.form.visitType = b.dataset.v; fixTo(); syncForm(); } };
 $('fOrganizer').addEventListener('change', syncForm);
