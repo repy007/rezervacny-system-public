@@ -9,6 +9,7 @@
   :root {
     --bg: #f4f5f8; --card: #fff; --text: #1b2230; --muted: #6a7282; --line: #e3e6ec;
     --accent: #2563eb; --accent-soft: #e7eefe; --event: #7c3aed; --event-soft: #f1eafd;
+    --other: #0f8a7e; --other-soft: #e3f5f2;
     --danger: #d92d20; --danger-soft: #fdecea; --ok: #12805c;
     --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
   }
@@ -16,6 +17,7 @@
     :root {
       --bg: #11141a; --card: #1b2029; --text: #e8ebf0; --muted: #98a1b0; --line: #2c333f;
       --accent: #6c9cff; --accent-soft: #1f2d4d; --event: #a78bfa; --event-soft: #2a2140;
+      --other: #4fd1c1; --other-soft: #15302d;
       --danger: #ff6b5e; --danger-soft: #3a1f1d; --shadow: none;
     }
   }
@@ -73,6 +75,12 @@
   }
   .legend { font-size: 12px; color: var(--muted); text-align: center; margin: 6px 0 0; }
   .legend .ev-mark { color: var(--event); }
+  .legend .ot-mark { color: var(--other); }
+  /* Ikona aarti (lampička v lotose) – vložená ako SVG, netreba žiadny súbor navyše */
+  .aarti-ico {
+    display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.28em;
+    background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 1.5c2.4 4.6 5.6 7.6 5.6 11.4a5.6 5.6 0 0 1-11.2 0c0-3.8 3.2-6.8 5.6-11.4z%22 fill=%22%23ff9d1c%22/%3E%3Cpath d=%22M16 6.2c1.3 2.5 2.7 4 2.7 6.2a2.7 2.7 0 0 1-5.4 0c0-2.2 1.4-3.7 2.7-6.2z%22 fill=%22%23fff1b8%22/%3E%3Cpath d=%22M10 17.2h12l-1.3 3.2h-9.4z%22 fill=%22%23e2771c%22/%3E%3Crect x=%229.6%22 y=%2216.4%22 width=%2212.8%22 height=%221.6%22 rx=%22.8%22 fill=%22%23ffc94a%22/%3E%3Cpath d=%22M1.5 19.5c4.3.1 7.8 1.8 9.8 4.8H5.4c-2-.8-3.4-2.6-3.9-4.8z%22 fill=%22%23d9822b%22/%3E%3Cpath d=%22M30.5 19.5c-4.3.1-7.8 1.8-9.8 4.8h5.9c2-.8 3.4-2.6 3.9-4.8z%22 fill=%22%23d9822b%22/%3E%3Cpath d=%22M6.5 17.6c3.4.6 5.9 2.8 6.9 6.7H8.1c-1.2-1.8-1.7-4-1.6-6.7z%22 fill=%22%23ec9a3a%22/%3E%3Cpath d=%22M25.5 17.6c-3.4.6-5.9 2.8-6.9 6.7h5.3c1.2-1.8 1.7-4 1.6-6.7z%22 fill=%22%23ec9a3a%22/%3E%3Cpath d=%22M16 17.8c2.3 1.7 3.5 3.8 3.5 6.5h-7c0-2.7 1.2-4.8 3.5-6.5z%22 fill=%22%23f6ae45%22/%3E%3Cpath d=%22M4.6 24.3h22.8c-.9 2-3 3.2-5.4 3.2H10c-2.4 0-4.5-1.2-5.4-3.2z%22 fill=%22%23c8661f%22/%3E%3Crect x=%2211%22 y=%2227.3%22 width=%2210%22 height=%222.2%22 rx=%221.1%22 fill=%22%23a8521a%22/%3E%3C/svg%3E") center / contain no-repeat;
+  }
 
   /* Kalendár */
   .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 8px; transition: opacity .15s; }
@@ -95,6 +103,9 @@
   .names { display: none; }
   .counts { margin-top: auto; font-size: 10.5px; line-height: 1.25; letter-spacing: -.2px; white-space: nowrap; }
   .counts span { display: block; }
+  .counts .aarti-ico { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; margin: 0; }
+  .day-c { display: flex; align-items: center; gap: 8px; }
+  .day-c .aarti-ico { width: 18px; height: 18px; }
 
   /* Zoznam dní */
   .past-toggle {
@@ -121,7 +132,21 @@
     border-radius: 10px; padding: 9px 10px; margin: 6px 0;
   }
   .entry.event + .entry:not(.event) { border-top: 0; }
-  .ico { font-size: 18px; width: 40px; text-align: center; flex-shrink: 0; }
+  .entry.other {
+    background: var(--other-soft); border: 0; border-left: 4px solid var(--other);
+    border-radius: 10px; padding: 9px 10px; margin: 6px 0;
+  }
+  .entry.other + .entry:not(.event):not(.other) { border-top: 0; }
+  .entry.other .title { color: var(--other); }
+  .ev.other { background: var(--other); }
+  .more-info { border: 0; background: transparent; color: var(--event); font-size: 12.5px; font-weight: 600; padding: 4px 0 0; }
+  .info-body {
+    margin-top: 6px; padding: 8px 10px; background: var(--card); border-radius: 8px;
+    font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .info-body a { color: var(--accent); }
+  .ico { font-size: 18px; width: 44px; text-align: center; flex-shrink: 0; white-space: nowrap; letter-spacing: -2px; }
+  .ico .aarti-ico { width: 1.15em; height: 1.15em; }
   .main { flex: 1; min-width: 0; }
   .title { font-weight: 600; overflow-wrap: anywhere; }
   .entry.event .title { color: var(--event); }
@@ -176,6 +201,20 @@
   }
   .seg button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
   .seg.kind button.on[data-v="EVENT"] { background: var(--event-soft); border-color: var(--event); color: var(--event); }
+  .seg.kind button.on[data-v="OTHER"] { background: var(--other-soft); border-color: var(--other); color: var(--other); }
+  textarea {
+    width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg); color: var(--text); resize: vertical; min-height: 110px;
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  label.check, label.radio {
+    display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 11px 12px; border: 1px solid var(--line);
+    border-radius: 10px; background: var(--bg); color: var(--text); font-size: 15px; font-weight: 500; cursor: pointer;
+  }
+  label.check input, label.radio input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--accent); -webkit-appearance: auto; appearance: auto; flex-shrink: 0; }
+  .radios label.radio { margin-top: 6px; }
+  label.radio:has(input:checked), label.check:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .hint.strong { color: var(--text); font-weight: 600; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .row2 label { margin-top: 14px; }
   .stepper { display: flex; gap: 8px; }
@@ -254,6 +293,7 @@
       <div class="seg kind" id="fKind">
         <button type="button" data-v="VISIT" data-i18n="kindVisit"></button>
         <button type="button" data-v="EVENT" data-i18n="kindEvent"></button>
+        <button type="button" data-v="OTHER" data-i18n="kindOther"></button>
       </div>
     </div>
 
@@ -262,17 +302,26 @@
       <input id="fName" name="name" maxlength="40" data-i18n-ph="namePh" autocomplete="given-name">
       <label data-i18n="typeLabel"></label>
       <div class="seg" id="fType">
-        <button type="button" data-v="DAY" data-i18n="typeDay"></button>
-        <button type="button" data-v="NIGHT" data-i18n="typeNight"></button>
-        <button type="button" data-v="BOTH" data-i18n="typeBoth"></button>
+        <button type="button" data-v="AARTI"><span class="aarti-ico"></span> <span data-i18n="typeAarti"></span></button>
+        <button type="button" data-v="NIGHT">🌙 <span data-i18n="typeNight"></span></button>
+        <button type="button" data-v="BOTH"><span class="aarti-ico"></span>🌙 <span data-i18n="typeBoth"></span></button>
       </div>
     </div>
 
+    <!-- Udalosť aj Iné: názov (+ pri udalosti kontaktná osoba a info od organizátora) -->
     <div id="fEventBox">
-      <label for="fEvName" data-i18n="evNameLabel"></label>
-      <input id="fEvName" maxlength="80" data-i18n-ph="evNamePh" autocomplete="off">
-      <label for="fContact" data-i18n="contactLabel"></label>
-      <input id="fContact" maxlength="40" data-i18n-ph="contactPh" autocomplete="name">
+      <label for="fEvName" id="lEvName"></label>
+      <input id="fEvName" maxlength="80" autocomplete="off">
+      <div id="fContactBox">
+        <label for="fContact" data-i18n="contactLabel"></label>
+        <input id="fContact" maxlength="40" data-i18n-ph="contactPh" autocomplete="name">
+        <label class="check"><input type="checkbox" id="fOrganizer"> <span data-i18n="organizerLabel"></span></label>
+        <div id="fInfoBox">
+          <label for="fInfo" data-i18n="infoLabel"></label>
+          <textarea id="fInfo" maxlength="1000" rows="5" data-i18n-ph="infoPh"></textarea>
+          <div class="hint" data-i18n="infoHint"></div>
+        </div>
+      </div>
     </div>
 
     <div class="row2">
@@ -281,6 +330,16 @@
     </div>
     <div class="hint" id="fFromNote" data-i18n="err.START_LOCKED" hidden></div>
 
+    <!-- Udalosť: čas začiatku (prvý deň) a konca (posledný deň); prespávanie: čas príchodu a odchodu -->
+    <div id="fEventTimeBox">
+      <div class="row2">
+        <div><label for="fTimeStart" id="lTimeStart"></label><input type="time" id="fTimeStart"></div>
+        <div><label for="fTimeEnd" id="lTimeEnd"></label><input type="time" id="fTimeEnd"></div>
+      </div>
+      <div class="hint" id="fTimeMultiHint" data-i18n="timeMultiHint" hidden></div>
+    </div>
+
+    <!-- Iné: jedno voľné pole času -->
     <div id="fTimeBox">
       <label for="fTime" data-i18n="timeLabel"></label>
       <input id="fTime" maxlength="30" data-i18n-ph="timePh" autocomplete="off">
@@ -292,6 +351,21 @@
         <button type="button" id="pMinus" data-i18n-aria="less">−</button>
         <input id="fPersons" type="number" inputmode="numeric" min="1" value="1">
         <button type="button" id="pPlus" data-i18n-aria="more">+</button>
+      </div>
+    </div>
+
+    <!-- Kľúče – iba pri prespávaní -->
+    <div id="fKeysBox">
+      <label data-i18n="keysLabel"></label>
+      <div class="radios" id="fKeys">
+        <label class="radio"><input type="radio" name="keys" value="HAVE"> <span data-i18n="keysHave"></span></label>
+        <label class="radio"><input type="radio" name="keys" value="NEED"> <span data-i18n="keysNeed"></span></label>
+      </div>
+      <div class="hint" id="fKeysKeep" data-i18n="keysKeep" hidden></div>
+      <div id="fKeysNoteBox">
+        <label for="fKeysNote" data-i18n="keysNoteLabel"></label>
+        <textarea id="fKeysNote" maxlength="1000" rows="5" data-i18n-ph="keysNotePh"></textarea>
+        <div class="hint strong" data-i18n="keysNoteHint"></div>
       </div>
     </div>
 
@@ -328,7 +402,7 @@
 // ADRESA SERVERA (Apps Script Web App URL, končí na /exec)
 // Používa sa iba vtedy, keď stránka beží na GitHub Pages.
 // =====================================================================
-const API_URL = 'https://script.google.com/macros/s/AKfycbyRDwZJKrAFWbQGynmJ8X3WzWIj-4G9Si9K6mWojLWrwX2JsHibTFMuJ2tIRs3JIjP8/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxKPaN8Q8YaQRvtWFc6Mxqc57EFvWSVoaomdmFsYzQg1_njTfTaFYVjrgjP-5UHzMO2YA/exec';
 
 /** Beží stránka v Apps Scripte (google.script.run), alebo samostatne (GitHub Pages)? */
 const IN_GAS = typeof google !== 'undefined' && !!(google.script && google.script.run);
@@ -355,35 +429,55 @@ const I18N = {
     days: n => n + ' ' + skPlural(n, 'deň', 'dni', 'dní'),
 
     prevMonth: 'Predchádzajúci mesiac', nextMonth: 'Nasledujúci mesiac', today: 'Dnes', close: 'Zavrieť',
-    legendDay: '☀️ cez deň', legendNight: '🌙 nocuje', legendPlus: 'Jano +3 = Jano a ďalší 3', legendEvent: 'udalosť',
-    fab: '+ Rezervovať',
+    legendAarti: 'aarti', legendNight: '🌙 nocuje', legendPlus: 'Jano +3 = Jano a ďalší 3', legendEvent: 'udalosť', legendOther: 'iné',
+    fab: '+ Pridať',
     pastDays: 'Zobraziť minulé dni ({n})', emptyMonth: 'V tomto mesiaci zatiaľ nie sú žiadne rezervácie.',
     todayBadge: 'dnes', emptyDay: 'Zatiaľ tu nikto nie je.', addDay: '+ Pridať na tento deň',
-    mine: 'tvoja', edit: 'Upraviť', cancel: 'Zrušiť', contact: 'Kontakt: {name}', moreNames: '+ ďalší {n}',
+    mine: 'tvoja', edit: 'Upraviť', cancel: 'Zrušiť', contact: 'Kontakt: {name}', organizer: 'Organizátor: {name}', moreNames: '+ ďalší {n}',
+    moreInfo: 'ℹ️ Viac informácií', lessInfo: 'ℹ️ Skryť informácie', aarti: 'aarti',
 
-    titleNew: 'Nová rezervácia', titleEditVisit: 'Upraviť návštevu', titleEditEvent: 'Upraviť udalosť',
-    kindLabel: 'Čo pridávaš?', kindVisit: '🏠 Návšteva', kindEvent: '📅 Udalosť',
-    nameLabel: 'Meno (zobrazí sa v kalendári)', namePh: 'napr. Jano',
-    typeLabel: 'Typ návštevy', typeDay: '☀️ Cez deň', typeNight: '🌙 Nocujem', typeBoth: '☀️🌙 Oboje',
-    evNameLabel: 'Názov udalosti', evNamePh: 'napr. Workshop keramiky',
+    titleNew: 'Pridať do kalendára', titleEditVisit: 'Upraviť návštevu', titleEditEvent: 'Upraviť udalosť',
+    kindLabel: 'Čo pridávaš?', kindVisit: '🏠 Návšteva', kindEvent: '📅 Udalosť', kindOther: '📌 Iné',
+    titleEditOther: 'Upraviť záznam',
+    nameLabel: 'Meno (zobrazí sa v kalendári)', namePh: 'napr. Alex',
+    typeLabel: 'Typ návštevy', typeAarti: 'Aarti', typeNight: 'Nocujem', typeBoth: 'Oboje',
+    evNameLabel: 'Názov udalosti', evNamePh: 'napr. Víkendový detský seminár',
+    otNameLabel: 'Čo sa deje?', otNamePh: 'napr. Vynášanie smetí',
+    organizerLabel: 'Som organizátor tejto udalosti',
+    infoLabel: 'Informácie pre účastníkov (nepovinné)',
+    infoPh: 'Program, cena, strava, pre koho je udalosť určená, ako sa prihlásiť – napr. odkaz na prihlasovací formulár (https://…)',
+    infoHint: 'Text uvidia všetci návštevníci stránky. Nepíš sem súkromné údaje.',
+    keysLabel: 'Kľúče', keysHave: 'Kľúče mám zabezpečené', keysNeed: 'Potrebujem zabezpečiť kľúče',
+    keysKeep: 'Ak nič nevyberieš, zostane pôvodná voľba.',
+    keysNoteLabel: 'Viac o tebe a o pobyte',
+    keysNotePh: 'Aký je účel návštevy, s kým prídeš, od koho máš referencie, s čím potrebuješ pomôcť…',
+    keysNoteHint: '📞 Ozveme sa ti na telefónne číslo, ktoré uvedieš nižšie.',
     contactLabel: 'Kontaktná osoba', contactPh: 'napr. Jana',
     from: 'Dátum od', to: 'Dátum do', arrival: 'Príchod', departure: 'Odchod',
-    timeLabel: 'Čas (nepovinné)', timePh: 'napr. 18:00–20:00',
+    timeLabel: 'Čas (nepovinné)', timePh: 'napr. 19:00 alebo večer',
+    timeStartLabel: 'Začiatok (nepovinné)', timeEndLabel: 'Koniec (nepovinné)',
+    arrivalTimeLabel: 'Čas príchodu (nepovinné)', departureTimeLabel: 'Čas odchodu (nepovinné)',
+    timeMultiHint: 'Začiatok platí pre prvý deň, koniec pre posledný deň.',
+    timeFrom: 'od {time}', timeTo: 'do {time}',
     personsLabel: 'Počet osôb (vrátane teba)', less: 'Menej', more: 'Viac',
     phoneLabel: 'Telefónne číslo', phonePh: '0900123456 alebo +421900123456',
     phoneHintNew: 'Nezobrazuje sa verejne. Slúži iba na úpravu alebo zrušenie rezervácie.',
     phoneHintEdit: 'Zadaj telefón, ktorý si uviedol/a pri rezervácii.',
-    submitNew: 'Rezervovať', submitEdit: 'Uložiť zmeny', saving: 'Ukladám…', booking: 'Rezervujem…',
-    formNote: 'Telefón vidí iba správca domu. Rezervácia platí okamžite.',
+    submitNew: 'Potvrdiť', submitEdit: 'Uložiť zmeny', saving: 'Ukladám…', booking: 'Ukladám…',
+    formNote: 'Telefón vidí iba správca domu. Záznam platí okamžite, bez schvaľovania.',
     sumPick: 'Vyber dátumy.',
     sumEvent1: '📅 {date}', sumEventN: '📅 {from} – {to} ({days})',
-    sumDay1: '☀️ Cez deň: {date}', sumDayN: '☀️ Cez deň {days}: {from} – {to}',
-    sumNight: '{icon} {nights}: príchod {from}, odchod {to} ráno',
-    toastSaved: 'Rezervácia je uložená ✓', toastUpdated: 'Zmeny sú uložené ✓', toastCancelled: 'Rezervácia je zrušená',
+    sumAarti1: 'Aarti: {date}', sumAartiN: 'Aarti {days}: {from} – {to}',
+    sumNight: '{nights}: príchod {from}, odchod {to} ráno',
+    sumNightT: '{nights}: príchod {from}, odchod {to}',
+    sumOther1: '📌 {date}', sumOtherN: '📌 {from} – {to} ({days})',
+    toastSaved: 'Uložené ✓', toastUpdated: 'Zmeny sú uložené ✓', toastCancelled: 'Rezervácia je zrušená',
     cancelTitle: 'Zrušiť rezerváciu?', cancelPhoneLabel: 'Telefónne číslo zadané pri rezervácii',
     cancelSubmit: 'Zrušiť rezerváciu', cancelling: 'Ruším…',
 
     'err.PHONE_REQUIRED': 'Zadaj telefónne číslo.',
+    'err.KEYS_REQUIRED': 'Vyber, či máš kľúče zabezpečené.',
+    'err.KEYS_NOTE_REQUIRED': 'Napíš prosím viac o tebe a o pobyte (aspoň {min} znakov).',
     'err.BAD_MONTH': 'Neplatný mesiac.',
     'err.NOT_FOUND': 'Rezervácia neexistuje alebo už bola zrušená.',
     'err.ENDED': 'Rezervácia už skončila, nedá sa meniť.',
@@ -396,6 +490,8 @@ const I18N = {
     'err.CONTACT_REQUIRED': 'Zadaj kontaktnú osobu.',
     'err.BAD_VISIT_TYPE': 'Vyber typ návštevy.',
     'err.BAD_DATE': 'Zadaj platný dátum.',
+    'err.BAD_TIME': 'Zadaj platný čas, napr. 18:00.',
+    'err.TIME_END_BEFORE_START': 'Koniec musí byť neskôr ako začiatok.',
     'err.TO_BEFORE_FROM': 'Dátum do nemôže byť skôr ako dátum od.',
     'err.NIGHT_SAME_DAY': 'Pri prespávaní musí byť odchod aspoň o deň neskôr ako príchod.',
     'err.START_LOCKED': 'Rezervácia už prebieha – začiatok sa nedá zmeniť.',
@@ -427,35 +523,55 @@ const I18N = {
     days: n => n + ' ' + enPlural(n, 'day', 'days'),
 
     prevMonth: 'Previous month', nextMonth: 'Next month', today: 'Today', close: 'Close',
-    legendDay: '☀️ day visit', legendNight: '🌙 overnight', legendPlus: 'John +3 = John and 3 others', legendEvent: 'event',
-    fab: '+ Book',
+    legendAarti: 'aarti', legendNight: '🌙 overnight', legendPlus: 'John +3 = John and 3 others', legendEvent: 'event', legendOther: 'other',
+    fab: '+ Add',
     pastDays: 'Show past days ({n})', emptyMonth: 'No bookings this month yet.',
     todayBadge: 'today', emptyDay: 'Nobody here yet.', addDay: '+ Add for this day',
-    mine: 'yours', edit: 'Edit', cancel: 'Cancel', contact: 'Contact: {name}', moreNames: '+ {n} more',
+    mine: 'yours', edit: 'Edit', cancel: 'Cancel', contact: 'Contact: {name}', organizer: 'Organizer: {name}', moreNames: '+ {n} more',
+    moreInfo: 'ℹ️ More information', lessInfo: 'ℹ️ Hide information', aarti: 'aarti',
 
-    titleNew: 'New booking', titleEditVisit: 'Edit visit', titleEditEvent: 'Edit event',
-    kindLabel: 'What are you adding?', kindVisit: '🏠 Visit', kindEvent: '📅 Event',
-    nameLabel: 'Name (shown in the calendar)', namePh: 'e.g. John',
-    typeLabel: 'Type of visit', typeDay: '☀️ Day', typeNight: '🌙 Overnight', typeBoth: '☀️🌙 Both',
-    evNameLabel: 'Event name', evNamePh: 'e.g. Pottery workshop',
+    titleNew: 'Add to calendar', titleEditVisit: 'Edit visit', titleEditEvent: 'Edit event',
+    kindLabel: 'What are you adding?', kindVisit: '🏠 Visit', kindEvent: '📅 Event', kindOther: '📌 Other',
+    titleEditOther: 'Edit entry',
+    nameLabel: 'Name (shown in the calendar)', namePh: 'e.g. Alex',
+    typeLabel: 'Type of visit', typeAarti: 'Aarti', typeNight: 'Overnight', typeBoth: 'Both',
+    evNameLabel: 'Event name', evNamePh: 'e.g. Weekend children\'s seminar',
+    otNameLabel: 'What is happening?', otNamePh: 'e.g. Taking out the trash',
+    organizerLabel: 'I am the organizer of this event',
+    infoLabel: 'Information for participants (optional)',
+    infoPh: 'Programme, price, meals, who the event is for, how to sign up – e.g. a link to a registration form (https://…)',
+    infoHint: 'Everyone visiting the page will see this text. Do not include private details.',
+    keysLabel: 'Keys', keysHave: 'I have keys arranged', keysNeed: 'I need keys to be arranged',
+    keysKeep: 'If you choose nothing, the original choice is kept.',
+    keysNoteLabel: 'More about you and your stay',
+    keysNotePh: 'The purpose of your visit, who is coming with you, who referred you, what you need help with…',
+    keysNoteHint: '📞 We will contact you on the phone number you enter below.',
     contactLabel: 'Contact person', contactPh: 'e.g. Jane',
     from: 'From', to: 'To', arrival: 'Arrival', departure: 'Departure',
-    timeLabel: 'Time (optional)', timePh: 'e.g. 6–8 pm',
+    timeLabel: 'Time (optional)', timePh: 'e.g. 7 pm or evening',
+    timeStartLabel: 'Start (optional)', timeEndLabel: 'End (optional)',
+    arrivalTimeLabel: 'Arrival time (optional)', departureTimeLabel: 'Departure time (optional)',
+    timeMultiHint: 'The start applies to the first day, the end to the last day.',
+    timeFrom: 'from {time}', timeTo: 'until {time}',
     personsLabel: 'Number of people (including you)', less: 'Fewer', more: 'More',
     phoneLabel: 'Phone number', phonePh: '+421900123456 or +44…',
     phoneHintNew: 'Never shown publicly. Used only to edit or cancel your booking.',
     phoneHintEdit: 'Enter the phone number you used for this booking.',
-    submitNew: 'Book', submitEdit: 'Save changes', saving: 'Saving…', booking: 'Booking…',
-    formNote: 'Only the house administrator can see your phone number. Bookings are confirmed immediately.',
+    submitNew: 'Confirm', submitEdit: 'Save changes', saving: 'Saving…', booking: 'Saving…',
+    formNote: 'Only the house administrator can see your phone number. Entries take effect immediately, no approval needed.',
     sumPick: 'Pick the dates.',
     sumEvent1: '📅 {date}', sumEventN: '📅 {from} – {to} ({days})',
-    sumDay1: '☀️ Day visit: {date}', sumDayN: '☀️ Day visit, {days}: {from} – {to}',
-    sumNight: '{icon} {nights}: arrive {from}, leave {to} morning',
-    toastSaved: 'Booking saved ✓', toastUpdated: 'Changes saved ✓', toastCancelled: 'Booking cancelled',
+    sumAarti1: 'Aarti: {date}', sumAartiN: 'Aarti, {days}: {from} – {to}',
+    sumNight: '{nights}: arrive {from}, leave {to} morning',
+    sumNightT: '{nights}: arrive {from}, leave {to}',
+    sumOther1: '📌 {date}', sumOtherN: '📌 {from} – {to} ({days})',
+    toastSaved: 'Saved ✓', toastUpdated: 'Changes saved ✓', toastCancelled: 'Booking cancelled',
     cancelTitle: 'Cancel this booking?', cancelPhoneLabel: 'Phone number used for the booking',
     cancelSubmit: 'Cancel booking', cancelling: 'Cancelling…',
 
     'err.PHONE_REQUIRED': 'Please enter your phone number.',
+    'err.KEYS_REQUIRED': 'Please choose whether you have keys arranged.',
+    'err.KEYS_NOTE_REQUIRED': 'Please tell us more about you and your stay (at least {min} characters).',
     'err.BAD_MONTH': 'Invalid month.',
     'err.NOT_FOUND': 'This booking does not exist or has already been cancelled.',
     'err.ENDED': 'This booking has already ended and can no longer be changed.',
@@ -468,6 +584,8 @@ const I18N = {
     'err.CONTACT_REQUIRED': 'Please enter a contact person.',
     'err.BAD_VISIT_TYPE': 'Please choose the type of visit.',
     'err.BAD_DATE': 'Please enter a valid date.',
+    'err.BAD_TIME': 'Please enter a valid time, e.g. 18:00.',
+    'err.TIME_END_BEFORE_START': 'The end must be later than the start.',
     'err.TO_BEFORE_FROM': 'The end date cannot be before the start date.',
     'err.NIGHT_SAME_DAY': 'For an overnight stay, departure must be at least one day after arrival.',
     'err.START_LOCKED': 'This booking has already started – the start date cannot be changed.',
@@ -513,7 +631,7 @@ function errText(code, params) {
 // =====================================================================
 const S = {
   ym: null, today: null, settings: {}, items: [], cache: {},
-  selected: null, showPast: false, form: null, cancelItem: null, mine: new Set(),
+  selected: null, showPast: false, form: null, cancelItem: null, mine: new Set(), openInfo: new Set(),
 };
 
 const $ = id => document.getElementById(id);
@@ -625,28 +743,52 @@ function apply(data) {
 // KTO JE KEDY V DOME
 // =====================================================================
 function presence(it, d) {
-  if (it.kind === 'EVENT') return it.from <= d && d <= it.to ? { event: true } : null;
-  const day = (it.visitType === 'DAY' || it.visitType === 'BOTH') && it.from <= d && d <= it.to;
+  if (it.kind === 'EVENT' || it.kind === 'OTHER') return it.from <= d && d <= it.to ? { kind: it.kind } : null;
+  const aarti = (it.visitType === 'AARTI' || it.visitType === 'BOTH') && it.from <= d && d <= it.to;
   const night = (it.visitType === 'NIGHT' || it.visitType === 'BOTH') && it.from <= d && d < it.to;
-  return day || night ? { day, night } : null;
+  return aarti || night ? { aarti, night } : null;
 }
 function dayInfo(d) {
-  const events = [], visits = [];
-  let dayN = 0, nightN = 0;
+  const events = [], others = [], visits = [];
+  let nightN = 0, aarti = false;
   for (const it of S.items) {
     const p = presence(it, d);
     if (!p) continue;
-    if (p.event) { events.push(it); continue; }
-    visits.push({ it, day: p.day, night: p.night });
-    if (p.day) dayN += it.persons;
+    if (p.kind === 'EVENT') { events.push(it); continue; }
+    if (p.kind === 'OTHER') { others.push(it); continue; }
+    visits.push({ it, aarti: p.aarti, night: p.night });
     if (p.night) nightN += it.persons;
+    if (p.aarti) aarti = true;
   }
-  return { events, visits, dayN, nightN };
+  return { events, others, visits, nightN, aarti, empty: !events.length && !others.length && !visits.length };
 }
-const icon = v => (v.day && v.night ? '☀️🌙' : v.night ? '🌙' : '☀️');
-const visitLabel = it => it.name + (it.persons > 1 ? ' +' + (it.persons - 1) : '');
-const eventLabel = it => it.name + ' (' + it.contact + ')';
+/** Súhrn dňa: 🌙 počet nocujúcich a ako posledná ikona aarti (ak ho niekto v ten deň robí). */
+const daySummary = (info, tag) => [
+  info.nightN ? h(tag, { class: 'sum-night' }, '🌙' + nightText(info.nightN)) : null,
+  info.aarti ? h(tag, { class: 'sum-aarti' }, aartiIco()) : null,
+];
+const aartiIco = () => h('span', { class: 'aarti-ico', role: 'img', 'aria-label': t('aarti') });
+/** Ikony návštevy v daný deň: aarti a/alebo 🌙. */
+const icon = v => [v.aarti ? aartiIco() : null, v.night ? '🌙' : null];
+// "Jano +3" iba pri prespávaní – pri samotnom aarti sa počet osôb neuvádza.
+const visitLabel = it => it.name + (it.visitType !== 'AARTI' && it.persons > 1 ? ' +' + (it.persons - 1) : '');
+const eventLabel = it => it.name + (it.contact ? ' (' + it.contact + ')' : '');
 const nightText = n => n + (S.settings.maxCapacity ? '/' + S.settings.maxCapacity : '');
+
+/** Text s klikateľnými odkazmi (iba http/https), všetko ostatné ako obyčajný text. */
+function linkify(text) {
+  const out = [];
+  let last = 0;
+  text.replace(/https?:\/\/[^\s<>"']+/g, (url, i) => {
+    const clean = url.replace(/[).,;:!?]+$/, '');
+    out.push(text.slice(last, i));
+    out.push(h('a', { href: clean, target: '_blank', rel: 'noopener noreferrer' }, clean));
+    last = i + clean.length;
+    return url;
+  });
+  out.push(text.slice(last));
+  return out;
+}
 
 // =====================================================================
 // VYKRESLENIE
@@ -673,10 +815,11 @@ function applyStatic() {
 
   const lg = st.legend || {};
   const parts = [];
-  if (lg.day !== false) parts.push(t('legendDay'));
+  if (lg.aarti !== false) parts.push(h('span', null, aartiIco(), ' ' + t('legendAarti')));
   if (lg.night !== false) parts.push(t('legendNight'));
   if (lg.plus !== false) parts.push(t('legendPlus'));
   if (lg.event !== false) parts.push(h('span', null, h('span', { class: 'ev-mark' }, '▬'), ' ' + t('legendEvent')));
+  if (lg.other !== false) parts.push(h('span', null, h('span', { class: 'ot-mark' }, '▬'), ' ' + t('legendOther')));
   const legend = $('legend');
   legend.replaceChildren();
   parts.forEach((p, i) => { if (i) legend.append(' · '); legend.append(p); });
@@ -701,16 +844,17 @@ function renderGrid() {
     const cls = ['cell', d.slice(0, 7) !== S.ym && 'out', d < S.today && 'past',
       d === S.today && 'today', d === S.selected && 'sel'].filter(Boolean).join(' ');
     const aria = dm(d) + (info.events.length ? ', 📅 ' + info.events.length : '')
-      + (info.dayN ? ', ☀️ ' + info.dayN : '') + (info.nightN ? ', 🌙 ' + info.nightN : '');
-    const names = info.visits.slice(0, 4).map(v => h('span', null, icon(v) + ' ' + visitLabel(v.it)));
+      + (info.others.length ? ', 📌 ' + info.others.length : '')
+      + (info.aarti ? ', ' + t('aarti') : '') + (info.nightN ? ', 🌙 ' + info.nightN : '');
+    // V bunke iba mená (+ ďalší ľudia); ikony aarti/🌙 pri ľuďoch sú až v detaile dňa.
+    const names = info.visits.slice(0, 4).map(v => h('span', null, visitLabel(v.it)));
     if (info.visits.length > 4) names.push(h('span', null, t('moreNames', { n: info.visits.length - 4 })));
+    const bars = info.events.map(e => ['ev', e]).concat(info.others.map(o => ['ev other', o])).slice(0, 3);
     grid.append(h('button', { type: 'button', class: cls, 'aria-label': aria, onclick: () => selectDay(date) },
       h('span', { class: 'num' }, P(d).getUTCDate()),
-      info.events.slice(0, 3).map(e => h('span', { class: 'ev', title: eventLabel(e) }, e.name)),
+      bars.map(([c, e]) => h('span', { class: c, title: eventLabel(e) }, e.name)),
       h('span', { class: 'names' }, names),
-      h('span', { class: 'counts' },
-        info.dayN ? h('span', null, '☀️' + info.dayN) : null,
-        info.nightN ? h('span', null, '🌙' + nightText(info.nightN)) : null)));
+      h('span', { class: 'counts' }, daySummary(info, 'span'))));
   }
 }
 
@@ -721,7 +865,7 @@ function renderAgenda() {
   const days = [];
   for (let d = first; d <= last; d = addDays(d, 1)) {
     const info = dayInfo(d);
-    if (info.events.length || info.visits.length || d === S.selected || d === S.today) days.push([d, info]);
+    if (!info.empty || d === S.selected || d === S.today) days.push([d, info]);
   }
   const pastDays = days.filter(([d]) => d < S.today && d !== S.selected);
   if (pastDays.length && !S.showPast) {
@@ -735,22 +879,26 @@ function renderAgenda() {
 
 function dayCard(d, info) {
   const past = d < S.today;
-  const counts = [info.dayN ? '☀️ ' + info.dayN : '', info.nightN ? '🌙 ' + nightText(info.nightN) : ''].filter(Boolean).join('   ');
   return h('section', { class: 'day' + (past ? ' past' : '') + (d === S.selected ? ' sel' : ''), id: 'd-' + d },
     h('div', { class: 'day-h' },
       h('div', { class: 'day-t' }, h('strong', null, cap(dayLong(d))),
         d === S.today ? h('span', { class: 'badge' }, t('todayBadge')) : null),
-      h('div', { class: 'day-c' }, counts)),
+      h('div', { class: 'day-c' }, daySummary(info, 'span'))),
     info.events.map(entryEvent),
+    info.others.map(entryOther),
     info.visits.map(entryVisit),
-    !info.events.length && !info.visits.length ? h('p', { class: 'empty' }, t('emptyDay')) : null,
+    info.empty ? h('p', { class: 'empty' }, t('emptyDay')) : null,
     past ? null : h('button', { type: 'button', class: 'add', onclick: () => openForm({ date: d }) }, t('addDay')));
 }
 
 function entryVisit(v) {
-  const it = v.it, sub = [L().persons(it.persons)];
-  if (it.from !== it.to) sub.push(range(it.from, it.to));
-  if (it.visitType !== 'DAY') sub.push(L().nights(diff(it.from, it.to)));
+  const it = v.it, night = it.visitType !== 'AARTI', sub = [];
+  if (night) sub.push(L().persons(it.persons));
+  if (night && (it.timeStart || it.timeEnd)) {
+    // Prespávanie s časom príchodu/odchodu: "4. 12. 18:00 – 7. 12. 10:00"
+    sub.push(dm(it.from) + (it.timeStart ? ' ' + it.timeStart : '') + ' – ' + dm(it.to) + (it.timeEnd ? ' ' + it.timeEnd : ''));
+  } else if (it.from !== it.to) sub.push(range(it.from, it.to));
+  if (night) sub.push(L().nights(diff(it.from, it.to)));
   return h('div', { class: 'entry' },
     h('span', { class: 'ico' }, icon(v)),
     h('div', { class: 'main' },
@@ -760,12 +908,44 @@ function entryVisit(v) {
 }
 
 function entryEvent(it) {
-  const sub = [t('contact', { name: it.contact }), it.time, it.from !== it.to ? range(it.from, it.to) : ''].filter(Boolean);
+  const who = t(it.organizer ? 'organizer' : 'contact', { name: it.contact });
+  const sub = [who].concat(eventTimes(it)).filter(Boolean);
+  const open = S.openInfo.has(it.id);
   return h('div', { class: 'entry event' },
     h('span', { class: 'ico' }, '📅'),
     h('div', { class: 'main' },
       h('div', { class: 'title' }, it.name, S.mine.has(it.id) ? h('span', { class: 'mine' }, t('mine')) : null),
-      h('div', { class: 'sub' }, sub.join(' · '))),
+      h('div', { class: 'sub' }, sub.join(' · ')),
+      it.info ? h('button', { type: 'button', class: 'more-info', 'aria-expanded': String(open), onclick: () => {
+        if (open) S.openInfo.delete(it.id); else S.openInfo.add(it.id);
+        renderAgenda();
+      } }, t(open ? 'lessInfo' : 'moreInfo')) : null,
+      it.info && open ? h('div', { class: 'info-body' }, linkify(it.info)) : null),
+    actions(it));
+}
+
+/**
+ * Čas udalosti do riadku pod názvom:
+ *   jednodňová: "18:00 – 20:00" / "od 18:00" / "do 20:00"
+ *   viacdňová:  "6. 12. 18:00 – 8. 12. 14:00" (začiatok = prvý deň, koniec = posledný deň)
+ * Staršie záznamy s voľným textom času ho zobrazia ako doteraz.
+ */
+function eventTimes(it) {
+  const st = it.timeStart || '', en = it.timeEnd || '';
+  if (!st && !en) return [it.time, it.from !== it.to ? range(it.from, it.to) : ''];
+  if (it.from === it.to) {
+    return [st && en ? st + ' – ' + en : st ? t('timeFrom', { time: st }) : t('timeTo', { time: en })];
+  }
+  return [dm(it.from) + (st ? ' ' + st : '') + ' – ' + dm(it.to) + (en ? ' ' + en : '')];
+}
+
+function entryOther(it) {
+  const sub = [it.time, it.from !== it.to ? range(it.from, it.to) : ''].filter(Boolean);
+  return h('div', { class: 'entry other' },
+    h('span', { class: 'ico' }, '📌'),
+    h('div', { class: 'main' },
+      h('div', { class: 'title' }, it.name, S.mine.has(it.id) ? h('span', { class: 'mine' }, t('mine')) : null),
+      sub.length ? h('div', { class: 'sub' }, sub.join(' · ')) : null),
     actions(it));
 }
 
@@ -831,17 +1011,25 @@ function openForm({ date, item } = {}) {
   const p = profile(), edit = !!item;
   const from = edit ? item.from : (date && date >= S.today ? date : S.today);
   S.form = { edit, item, id: edit ? item.id : null, kind: edit ? item.kind : 'VISIT',
-    visitType: edit ? (item.visitType || 'DAY') : 'DAY', autoTo: false, prevFrom: from };
+    visitType: edit ? (item.visitType || 'AARTI') : 'AARTI', autoTo: false };
 
   $('fKindRow').hidden = edit;
   $('fName').value = edit && item.kind === 'VISIT' ? item.name : (p.name || '');
-  $('fEvName').value = edit && item.kind === 'EVENT' ? item.name : '';
+  $('fEvName').value = edit && item.kind !== 'VISIT' ? item.name : '';
   $('fContact').value = edit && item.kind === 'EVENT' ? item.contact : (p.name || '');
+  $('fOrganizer').checked = !!(edit && item.organizer);
+  $('fInfo').value = edit ? (item.info || '') : '';
   $('fFrom').value = from;
   $('fTo').value = edit ? item.to : from;
-  $('fTime').value = edit ? (item.time || '') : '';
+  $('fTime').value = edit && item.kind === 'OTHER' ? (item.time || '') : '';
+  $('fTimeStart').value = edit ? (item.timeStart || '') : '';
+  $('fTimeEnd').value = edit ? (item.timeEnd || '') : '';
   $('fPersons').value = edit && item.persons ? item.persons : 1;
   $('fPersons').max = S.settings.maxPersons || 30;
+  // Kľúče sú súkromné – pri úprave ich nepoznáme, preto nič nie je predvolené („ponechať“).
+  document.querySelectorAll('input[name=keys]').forEach(r => { r.checked = false; });
+  $('fKeysNote').value = '';
+  $('fKeysKeep').hidden = !(edit && item.visitType !== 'AARTI');
   $('fPhone').value = p.phone || '';
   const locked = edit && item.from < S.today;
   $('fFrom').disabled = locked;
@@ -855,67 +1043,127 @@ function openForm({ date, item } = {}) {
 /** Texty formulára, ktoré závisia od režimu (nová / úprava). */
 function formTexts() {
   const f = S.form, it = f.item;
-  $('fTitle').textContent = f.edit ? t(it.kind === 'EVENT' ? 'titleEditEvent' : 'titleEditVisit') : t('titleNew');
+  const editTitle = { VISIT: 'titleEditVisit', EVENT: 'titleEditEvent', OTHER: 'titleEditOther' };
+  $('fTitle').textContent = f.edit ? t(editTitle[it.kind] || 'titleEditVisit') : t('titleNew');
   $('fPhoneHint').textContent = t(f.edit ? 'phoneHintEdit' : 'phoneHintNew');
   $('fSubmit').textContent = t(f.edit ? 'submitEdit' : 'submitNew');
 }
 
+const keysChoice = () => { const r = document.querySelector('input[name=keys]:checked'); return r ? r.value : ''; };
+
 function syncForm() {
-  const f = S.form, ev = f.kind === 'EVENT', night = !ev && f.visitType !== 'DAY';
+  const f = S.form, visit = f.kind === 'VISIT', ev = f.kind === 'EVENT';
+  const night = visit && f.visitType !== 'AARTI';
   setSeg('fKind', f.kind);
   setSeg('fType', f.visitType);
-  $('fVisitBox').hidden = ev;
-  $('fEventBox').hidden = !ev;
-  $('fPersonsBox').hidden = ev;
-  $('fTimeBox').hidden = !ev || !S.settings.eventTimeEnabled;
+  $('fVisitBox').hidden = !visit;
+  $('fEventBox').hidden = visit;
+  $('fContactBox').hidden = !ev;
+  $('fInfoBox').hidden = !(ev && $('fOrganizer').checked);
+  $('lEvName').textContent = t(ev ? 'evNameLabel' : 'otNameLabel');
+  $('fEvName').placeholder = t(ev ? 'evNamePh' : 'otNamePh');
+  $('fPersonsBox').hidden = !night;
+  $('fKeysBox').hidden = !night;
+  $('fKeysNoteBox').hidden = !(night && keysChoice() === 'NEED');
+  $('fTimeBox').hidden = f.kind !== 'OTHER' || !S.settings.eventTimeEnabled;
+  $('fEventTimeBox').hidden = !((ev && S.settings.eventTimeEnabled) || (night && S.settings.visitTimeEnabled));
+  $('lTimeStart').textContent = t(night ? 'arrivalTimeLabel' : 'timeStartLabel');
+  $('lTimeEnd').textContent = t(night ? 'departureTimeLabel' : 'timeEndLabel');
+  $('fTimeMultiHint').hidden = !(ev && $('fFrom').value && $('fTo').value && $('fFrom').value !== $('fTo').value);
   $('lFrom').textContent = t(night ? 'arrival' : 'from');
   $('lTo').textContent = t(night ? 'departure' : 'to');
 
-  const from = $('fFrom').value;
-  $('fFrom').min = f.edit && f.item.from < S.today ? f.item.from : S.today;
-  if (from) {
-    const minTo = night ? addDays(from, 1) : from;
-    if (!$('fTo').value || $('fTo').value < minTo) { $('fTo').value = minTo; if (night) f.autoTo = true; }
-    else if (!night && f.autoTo && $('fTo').value === addDays(from, 1)) { $('fTo').value = from; f.autoTo = false; }
-    $('fTo').min = maxStr(minTo, S.today);
-  }
+  // Polia dátumov nemajú obmedzenia min/max – pri ručnom písaní by prekážali.
+  // Nesprávny dátum ukáže zhrnutie (červeno) a odoslanie ho nepustí.
   const s = summary();
-  $('fSummary').textContent = s.text;
+  const ico = s.ico === 'aarti' ? [aartiIco(), ' '] : s.ico === 'night' ? ['🌙 '] : s.ico === 'both' ? [aartiIco(), '🌙 '] : [];
+  $('fSummary').replaceChildren(...ico, s.text);
   $('fSummary').classList.toggle('warn', !!s.warn);
 }
 
-function summary() {
+/** Najskorší možný „Dátum do“ k danému „Dátum od“ (pri nocovaní aspoň o deň neskôr). */
+function minToFor(from) {
+  const f = S.form, night = f.kind === 'VISIT' && f.visitType !== 'AARTI';
+  return night ? addDays(from, 1) : from;
+}
+
+/**
+ * Opraví „Dátum do“, iba ak je prázdny alebo príliš skorý. Volá sa až po dopísaní „Dátum od“
+ * (odchod z poľa / zatvorenie kalendárika) a pri zmene typu – nikdy počas písania.
+ */
+function fixTo() {
   const f = S.form, from = $('fFrom').value, to = $('fTo').value;
+  if (!from) return;
+  const minTo = minToFor(from);
+  if (!to || to < minTo) {
+    $('fTo').value = minTo;
+    f.autoTo = minTo !== from;
+  } else if (f.autoTo && minTo === from && to === addDays(from, 1)) {
+    // Prepnutie z nocovania späť: deň, ktorý sme pridali automaticky, zase uberieme.
+    $('fTo').value = from;
+    f.autoTo = false;
+  }
+}
+
+function summary() {
+  const f = S.form, from = $('fFrom').value;
+  let to = $('fTo').value;
   if (!from || !to) return { text: t('sumPick'), warn: true };
+  // Kým človek píše „Dátum od“, ukážeme náhľad s opraveným „Dátum do“ (opraví sa po dopísaní).
+  if (document.activeElement === $('fFrom') && to < minToFor(from)) to = minToFor(from);
+  const startLocked = f.edit && f.item.from < S.today && from === f.item.from;
+  if (from < S.today && !startLocked) return { text: errText('PAST_DATE'), warn: true };
   if (to < from) return { text: errText('TO_BEFORE_FROM'), warn: true };
   const n = diff(from, to);
-  if (f.kind === 'EVENT') {
-    return { text: n === 0 ? t('sumEvent1', { date: cap(dayLong(from)) })
-      : t('sumEventN', { from: dmw(from), to: dmw(to), days: L().days(n + 1) }) };
+  if (f.kind === 'EVENT' || f.kind === 'OTHER') {
+    const k = f.kind === 'EVENT' ? 'sumEvent' : 'sumOther';
+    const ev = f.kind === 'EVENT' && S.settings.eventTimeEnabled;
+    const st = ev ? $('fTimeStart').value : '', en = ev ? $('fTimeEnd').value : '';
+    if (n === 0) {
+      const tm = st && en ? st + ' – ' + en : st ? t('timeFrom', { time: st }) : en ? t('timeTo', { time: en }) : '';
+      if (st && en && en <= st) return { text: errText('TIME_END_BEFORE_START'), warn: true };
+      return { text: t(k + '1', { date: cap(dayLong(from)) + (tm ? ', ' + tm : '') }) };
+    }
+    return { text: t(k + 'N', { from: dmw(from) + (st ? ' ' + st : ''), to: dmw(to) + (en ? ' ' + en : ''), days: L().days(n + 1) }) };
   }
-  if (f.visitType === 'DAY') {
-    return { text: n === 0 ? t('sumDay1', { date: dayLong(from) })
-      : t('sumDayN', { days: L().days(n + 1), from: dmw(from), to: dmw(to) }) };
+  if (f.visitType === 'AARTI') {
+    return { ico: 'aarti', text: n === 0 ? t('sumAarti1', { date: dayLong(from) })
+      : t('sumAartiN', { days: L().days(n + 1), from: dmw(from), to: dmw(to) }) };
   }
   if (n < 1) return { text: errText('NIGHT_SAME_DAY'), warn: true };
-  return { text: t('sumNight', { icon: f.visitType === 'NIGHT' ? '🌙' : '☀️🌙', nights: L().nights(n), from: dmw(from), to: dmw(to) }) };
+  const vt = S.settings.visitTimeEnabled, st = vt ? $('fTimeStart').value : '', en = vt ? $('fTimeEnd').value : '';
+  // S časom odchodu už nepíšeme „ráno“.
+  return { ico: f.visitType === 'NIGHT' ? 'night' : 'both',
+    text: t(en ? 'sumNightT' : 'sumNight', { nights: L().nights(n), from: dmw(from) + (st ? ' ' + st : ''), to: dmw(to) + (en ? ' ' + en : '') }) };
 }
 
 async function submitForm(e) {
   e.preventDefault();
-  const f = S.form, ev = f.kind === 'EVENT';
+  const f = S.form, visit = f.kind === 'VISIT', ev = f.kind === 'EVENT';
+  const night = visit && f.visitType !== 'AARTI';
+  const keys = night ? keysChoice() : '';
   const payload = {
     kind: f.kind, visitType: f.visitType,
-    name: (ev ? $('fEvName') : $('fName')).value.trim(),
-    contact: $('fContact').value.trim(),
+    name: (visit ? $('fName') : $('fEvName')).value.trim(),
+    contact: ev ? $('fContact').value.trim() : '',
+    organizer: ev && $('fOrganizer').checked,
+    info: ev && $('fOrganizer').checked ? $('fInfo').value.trim() : '',
     from: $('fFrom').value, to: $('fTo').value,
-    time: $('fTime').value.trim(),
+    time: f.kind === 'OTHER' ? $('fTime').value.trim() : '',
+    timeStart: ev || night ? $('fTimeStart').value : '',
+    timeEnd: ev || night ? $('fTimeEnd').value : '',
     persons: parseInt($('fPersons').value, 10) || 0,
+    keys: keys,
+    keysNote: keys === 'NEED' ? $('fKeysNote').value.trim() : '',
     phone: $('fPhone').value.trim(),
   };
-  const err = !payload.name ? errText(ev ? 'EVENT_NAME_REQUIRED' : 'NAME_REQUIRED')
+  const keysKnown = f.edit && f.item.visitType !== 'AARTI';
+  const err = !payload.name ? errText(visit ? 'NAME_REQUIRED' : 'EVENT_NAME_REQUIRED')
     : ev && !payload.contact ? errText('CONTACT_REQUIRED')
+    : ev && payload.from === payload.to && payload.timeStart && payload.timeEnd && payload.timeEnd <= payload.timeStart ? errText('TIME_END_BEFORE_START')
     : summary().warn ? summary().text
+    : night && !keys && !keysKnown ? errText('KEYS_REQUIRED')
+    : keys === 'NEED' && payload.keysNote.length < 10 ? errText('KEYS_NOTE_REQUIRED', { min: 10 })
     : !payload.phone ? errText('PHONE_REQUIRED') : '';
   if (err) return showError('fError', err);
 
@@ -926,7 +1174,7 @@ async function submitForm(e) {
       ? await call('updateReservation', f.id, payload.phone, payload, ym)
       : await call('createReservation', payload, ym);
     const p = profile();
-    if (!ev) p.name = payload.name;
+    if (visit) p.name = payload.name;
     p.phone = payload.phone;
     store.set('kd_profile', p);
     addMine(res.id);
@@ -962,7 +1210,8 @@ function openCancel(it) {
 }
 function cancelTexts() {
   const it = S.cancelItem;
-  $('cWhat').textContent = (it.kind === 'EVENT' ? '📅 ' + eventLabel(it) : visitLabel(it) + ' · ' + L().persons(it.persons))
+  $('cWhat').textContent = (it.kind === 'EVENT' ? '📅 ' + eventLabel(it) : it.kind === 'OTHER' ? '📌 ' + it.name
+    : visitLabel(it) + (it.visitType !== 'AARTI' ? ' · ' + L().persons(it.persons) : ''))
     + ' · ' + range(it.from, it.to);
   $('cSubmit').textContent = t('cancelSubmit');
 }
@@ -1011,15 +1260,21 @@ $('fab').onclick = () => openForm({ date: S.selected });
 $('langSwitch').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang); };
 $('form').addEventListener('submit', submitForm);
 $('cancelForm').addEventListener('submit', submitCancel);
-$('fKind').onclick = e => { const b = e.target.closest('button'); if (b) { S.form.kind = b.dataset.v; syncForm(); } };
-$('fType').onclick = e => { const b = e.target.closest('button'); if (b) { S.form.visitType = b.dataset.v; syncForm(); } };
-$('fFrom').addEventListener('change', () => {
-  const f = S.form, from = $('fFrom').value, to = $('fTo').value;
-  if (from && f.prevFrom && to >= f.prevFrom) $('fTo').value = addDays(from, diff(f.prevFrom, to)); // zachová dĺžku
-  f.prevFrom = from;
-  syncForm();
+$('fKind').onclick = e => { const b = e.target.closest('button'); if (b) { S.form.kind = b.dataset.v; fixTo(); syncForm(); } };
+$('fType').onclick = e => { const b = e.target.closest('button'); if (b) { S.form.visitType = b.dataset.v; fixTo(); syncForm(); } };
+$('fOrganizer').addEventListener('change', syncForm);
+['fTimeStart', 'fTimeEnd'].forEach(id => ['input', 'change'].forEach(ev => $(id).addEventListener(ev, syncForm)));
+document.querySelectorAll('input[name=keys]').forEach(r => r.addEventListener('change', syncForm));
+// Dátumy: počas písania sa mení iba zhrnutie; „Dátum do“ sa opraví až po dopísaní „Dátum od“.
+['input', 'change'].forEach(ev => {
+  $('fFrom').addEventListener(ev, () => {
+    // Výber z kalendárika (pole už nie je aktívne) = hotová voľba => môžeme opraviť „Dátum do“.
+    if (ev === 'change' && document.activeElement !== $('fFrom')) fixTo();
+    syncForm();
+  });
+  $('fTo').addEventListener(ev, () => { S.form.autoTo = false; syncForm(); });
 });
-$('fTo').addEventListener('change', () => { S.form.autoTo = false; syncForm(); });
+$('fFrom').addEventListener('blur', () => { fixTo(); syncForm(); });
 const stepPersons = n => {
   const max = S.settings.maxPersons || 30;
   $('fPersons').value = Math.min(max, Math.max(1, (parseInt($('fPersons').value, 10) || 1) + n));
@@ -1057,7 +1312,8 @@ document.addEventListener('keydown', e => {
   if (BOOT) return BOOT.ok ? start(BOOT.data) : fail(errText(BOOT.error, BOOT.params));
 
   // GitHub Pages: najprv prázdny kalendár aktuálneho mesiaca, potom dáta zo servera.
-  if (document.title.indexOf('<?') >= 0) document.title = 'Rezervácie · Bookings';
+  // Pozor: v tomto súbore nesmie byť znak „<“ hneď pred „?“ – Apps Script by ho čítal ako začiatok šablóny.
+  if (document.title.indexOf('<' + '?') >= 0) document.title = 'Rezervácie · Bookings';
   const now = new Date();
   S.today = F(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
   S.ym = S.today.slice(0, 7);
